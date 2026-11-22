@@ -1,0 +1,14 @@
+[
+  {
+    "id": "standard_8192",
+    "polyModulusDegree": 8192,
+    "coeffModulusBitSizes": [60, 40, 40, 60],
+    "scaleBits": 40
+  },
+  {
+    "id": "high_precision_16384",
+    "polyModulusDegree": 16384,
+    "coeffModulusBitSizes": [60, 45, 45, 45, 60],
+    "scaleBits": 45
+  }
+]
