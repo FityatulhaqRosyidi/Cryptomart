@@ -2,7 +2,7 @@ import {
     EvaluatorInputError,
     loadEvaluatorContext,
     type EvaluatorContext,
-} from '../../evaluator/src'
+} from './evaluator'
 import {
     DEFAULT_PRODUCTS,
     DEFAULT_DISCOUNTS,
@@ -11,7 +11,7 @@ import {
     HttpError,
     type Keys,
 } from './store'
-import profiles from '../../evaluator/profiles.json'
+import profiles from '../profiles.json'
 
 
 export const catalog = {

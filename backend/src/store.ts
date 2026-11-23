@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS accounts (
     revision INTEGER NOT NULL DEFAULT 0
 );
 
-CREATE TABLE IF NOT EXIST transactions (
+CREATE TABLE IF NOT EXISTS transactions (
     transaction_id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
     timestamp TEXT NOT NULL, 
@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXIST transactions (
     bill_ct_b64 TEXT NOT NULL
 );
 
-CREATE INDEX IF NOT EXIST transaction_user ON transactions(user_id);
+CREATE INDEX IF NOT EXISTS transaction_user ON transactions(user_id);
 
 `)
 
@@ -56,9 +56,9 @@ export function createAccount(account: ActivateRequest) {
             user_id, 
             ckks_profile, 
             params_b64,
-            public_key_64,
-            relin_key_64,
-            balance_ct_64
+            public_key_b64,
+            relin_key_b64,
+            balance_ct_b64
         ) VALUES (?, ?, ?, ?, ?, ?) 
          ON CONFLICT(user_id) DO NOTHING
         `).run(
