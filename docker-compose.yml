@@ -1,0 +1,29 @@
+services:
+  frontend:
+    build: 
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:5173:80"
+
+  backend:
+    build: 
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      HOST: 0.0.0.0
+      DB_PATH: /data/cryptomart.sqlite
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes: 
+      - cryptomart-data:/data 
+
+  backend-test:
+    profiles: [test]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: test
+
+volumes:
+  cryptomart-data:
