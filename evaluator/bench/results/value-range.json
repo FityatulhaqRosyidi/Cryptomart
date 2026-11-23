@@ -1,0 +1,254 @@
+[
+  {
+    "profile": "standard_8192",
+    "case": "Transact",
+    "value": 100000,
+    "largestError": 1.41968484967947e-7,
+    "passed": true
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Transact",
+    "value": 1000000000,
+    "largestError": 0.0000017553269344716682,
+    "passed": true
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Transact",
+    "value": 2000000000,
+    "largestError": 4.210940005577868e-7,
+    "passed": true
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Transact",
+    "value": 3000000000,
+    "largestError": 3818335482.0944295,
+    "passed": false
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Transact",
+    "value": 4000000000,
+    "largestError": 4613919394.7513075,
+    "passed": false
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Transact",
+    "value": 10000000000,
+    "largestError": 9523189205.952068,
+    "passed": false
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Transact",
+    "value": 100000000000,
+    "largestError": 99897977004.15984,
+    "passed": false
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Transact",
+    "value": 10000000000000,
+    "largestError": 9999977773136.6,
+    "passed": false
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Transact",
+    "value": 1000000000000000,
+    "largestError": 999999960093309.5,
+    "passed": false
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Topup",
+    "value": 100000,
+    "largestError": 2.3283064365386963e-10,
+    "passed": true
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Topup",
+    "value": 1000000000,
+    "largestError": 0,
+    "passed": true
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Topup",
+    "value": 2000000000,
+    "largestError": 0,
+    "passed": true
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Topup",
+    "value": 3000000000,
+    "largestError": 0,
+    "passed": true
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Topup",
+    "value": 4000000000,
+    "largestError": 0,
+    "passed": true
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Topup",
+    "value": 10000000000,
+    "largestError": 0,
+    "passed": true
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Topup",
+    "value": 100000000000,
+    "largestError": 0,
+    "passed": true
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Topup",
+    "value": 10000000000000,
+    "largestError": 0,
+    "passed": true
+  },
+  {
+    "profile": "standard_8192",
+    "case": "Topup",
+    "value": 1000000000000000,
+    "largestError": 0,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Transact",
+    "value": 100000,
+    "largestError": 6.00152816332411e-9,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Transact",
+    "value": 1000000000,
+    "largestError": 9.932136890711263e-9,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Transact",
+    "value": 2000000000,
+    "largestError": 4.76837158203125e-7,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Transact",
+    "value": 3000000000,
+    "largestError": 1.225776031787973e-7,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Transact",
+    "value": 4000000000,
+    "largestError": 3.1445779313798994e-10,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Transact",
+    "value": 10000000000,
+    "largestError": 5.4411430028267205e-8,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Transact",
+    "value": 100000000000,
+    "largestError": 7.197468221420422e-8,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Transact",
+    "value": 10000000000000,
+    "largestError": 3.767092948692152e-8,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Transact",
+    "value": 1000000000000000,
+    "largestError": 8.777965376793873e-8,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Topup",
+    "value": 100000,
+    "largestError": 1.0186340659856796e-10,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Topup",
+    "value": 1000000000,
+    "largestError": 0,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Topup",
+    "value": 2000000000,
+    "largestError": 2.384185791015625e-7,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Topup",
+    "value": 3000000000,
+    "largestError": 0,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Topup",
+    "value": 4000000000,
+    "largestError": 0,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Topup",
+    "value": 10000000000,
+    "largestError": 0,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Topup",
+    "value": 100000000000,
+    "largestError": 0,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Topup",
+    "value": 10000000000000,
+    "largestError": 0,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "Topup",
+    "value": 1000000000000000,
+    "largestError": 0,
+    "passed": true
+  }
+]

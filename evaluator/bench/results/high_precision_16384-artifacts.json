@@ -1,0 +1,22 @@
+{
+  "params": {
+    "binaryBytes": 86,
+    "base64Bytes": 116
+  },
+  "publicKey": {
+    "binaryBytes": 1185132,
+    "base64Bytes": 1580176
+  },
+  "relinKey": {
+    "binaryBytes": 4740754,
+    "base64Bytes": 6321008
+  },
+  "balanceCiphertext": {
+    "binaryBytes": 922920,
+    "base64Bytes": 1230560
+  },
+  "transactionCiphertext": {
+    "binaryBytes": 482531,
+    "base64Bytes": 643376
+  }
+}

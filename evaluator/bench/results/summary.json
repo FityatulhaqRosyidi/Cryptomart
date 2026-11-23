@@ -1,0 +1,113 @@
+{
+  "metadata": {
+    "nodeVersion": "v22.23.1",
+    "nodeSealVersion": "5.1.7",
+    "platform": "linux",
+    "osRelease": "5.15.167.4-microsoft-standard-WSL2",
+    "cpuModel": "11th Gen Intel(R) Core(TM) i5-1155G7 @ 2.50GHz",
+    "cpuCount": 4,
+    "totalMemoryBytes": 4117151744,
+    "warmupRuns": 5,
+    "measuredRuns": 30
+  },
+  "summaries": [
+    {
+      "profile": "standard_8192",
+      "case": "evaluateTopup",
+      "runs": 30,
+      "medianMs": 16.549656,
+      "p95Ms": 23.25493
+    },
+    {
+      "profile": "standard_8192",
+      "case": "evaluateTransact",
+      "runs": 30,
+      "medianMs": 68.4582875,
+      "p95Ms": 78.726719
+    },
+    {
+      "profile": "standard_8192",
+      "case": "add",
+      "runs": 30,
+      "medianMs": 0.0641555,
+      "p95Ms": 0.074526
+    },
+    {
+      "profile": "standard_8192",
+      "case": "sub",
+      "runs": 30,
+      "medianMs": 0.091535,
+      "p95Ms": 0.111924
+    },
+    {
+      "profile": "standard_8192",
+      "case": "multiply",
+      "runs": 30,
+      "medianMs": 1.8651415,
+      "p95Ms": 2.607592
+    },
+    {
+      "profile": "standard_8192",
+      "case": "relinearize",
+      "runs": 30,
+      "medianMs": 8.6702635,
+      "p95Ms": 24.571309
+    },
+    {
+      "profile": "standard_8192",
+      "case": "rescaleToNext",
+      "runs": 30,
+      "medianMs": 1.8882695,
+      "p95Ms": 2.896987
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "evaluateTopup",
+      "runs": 30,
+      "medianMs": 55.73136,
+      "p95Ms": 114.373001
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "evaluateTransact",
+      "runs": 30,
+      "medianMs": 197.330082,
+      "p95Ms": 241.686196
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "add",
+      "runs": 30,
+      "medianMs": 0.2796835,
+      "p95Ms": 0.976721
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "sub",
+      "runs": 30,
+      "medianMs": 0.188973,
+      "p95Ms": 0.249916
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "multiply",
+      "runs": 30,
+      "medianMs": 5.586413,
+      "p95Ms": 9.399226
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "relinearize",
+      "runs": 30,
+      "medianMs": 30.548029999999997,
+      "p95Ms": 40.455577
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "rescaleToNext",
+      "runs": 30,
+      "medianMs": 6.729563000000001,
+      "p95Ms": 10.360494
+    }
+  ]
+}

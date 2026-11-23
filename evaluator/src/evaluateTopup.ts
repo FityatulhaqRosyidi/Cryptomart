@@ -1,6 +1,11 @@
 import type { CipherText } from 'node-seal/implementation/cipher-text'
 import type { EvaluatorContext } from './evaluatorContext'
 import { alignCiphertexts } from './alignCiphertexts'
+import {
+  EvaluatorInputError,
+  getEvaluatorErrorMessage,
+  isEvaluatorScaleOrLevelError,
+} from './evaluatorInputError'
 
 export async function evaluateTopup(
   evaluatorContext: EvaluatorContext,
@@ -15,17 +20,33 @@ export async function evaluateTopup(
   let sum: CipherText | null = null
 
   try {
-    balance.load(evaluatorContext.context, balanceB64)
-    nominal.load(evaluatorContext.context, nominalB64)
+    try {
+      balance.load(evaluatorContext.context, balanceB64)
+      nominal.load(evaluatorContext.context, nominalB64)
+    } catch (error) {
+      throw new EvaluatorInputError(
+        `Invalid Base64 ciphertext: ${getEvaluatorErrorMessage(error)}`
+      )
+    }
 
-    aligned = alignCiphertexts(
-      evaluatorContext.context,
-      evaluatorContext.evaluator,
-      balance,
-      nominal
-    )
-    sum = evaluatorContext.seal.CipherText()
-    evaluatorContext.evaluator.add(aligned.first, aligned.second, sum)
+    try {
+      aligned = alignCiphertexts(
+        evaluatorContext.context,
+        evaluatorContext.evaluator,
+        balance,
+        nominal
+      )
+      sum = evaluatorContext.seal.CipherText()
+      evaluatorContext.evaluator.add(aligned.first, aligned.second, sum)
+    } catch (error) {
+      if (error instanceof EvaluatorInputError) throw error
+      if (isEvaluatorScaleOrLevelError(error)) {
+        throw new EvaluatorInputError(
+          `Ciphertext scale or level mismatch: ${getEvaluatorErrorMessage(error)}`
+        )
+      }
+      throw error
+    }
 
     return sum.save(evaluatorContext.seal.ComprModeType.zstd)
   } finally {

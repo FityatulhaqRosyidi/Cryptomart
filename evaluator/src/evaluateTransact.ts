@@ -2,6 +2,11 @@ import type { CipherText } from 'node-seal/implementation/cipher-text'
 import type { PlainText } from 'node-seal/implementation/plain-text'
 import type { EvaluatorContext } from './evaluatorContext'
 import { alignCiphertexts } from './alignCiphertexts'
+import {
+  EvaluatorInputError,
+  getEvaluatorErrorMessage,
+  isEvaluatorScaleOrLevelError,
+} from './evaluatorInputError'
 
 export interface TransactResult {
   billB64: string
@@ -43,8 +48,14 @@ export function evaluateTransact(
   let alignedBalance: { first: CipherText; second: CipherText } | null = null
 
   try {
-    balance.load(evaluatorContext.context, balanceB64)
-    quantity.load(evaluatorContext.context, quantityB64)
+    try {
+      balance.load(evaluatorContext.context, balanceB64)
+      quantity.load(evaluatorContext.context, quantityB64)
+    } catch (error) {
+      throw new EvaluatorInputError(
+        `Invalid Base64 ciphertext: ${getEvaluatorErrorMessage(error)}`
+      )
+    }
     const scale = quantity.scale
     const q1 = getLastCoeffPrime(
       evaluatorContext.context,
@@ -140,6 +151,14 @@ export function evaluateTransact(
       billB64: cT.save(evaluatorContext.seal.ComprModeType.zstd),
       balanceB64: cB.save(evaluatorContext.seal.ComprModeType.zstd),
     }
+  } catch (error) {
+    if (error instanceof EvaluatorInputError) throw error
+    if (isEvaluatorScaleOrLevelError(error)) {
+      throw new EvaluatorInputError(
+        `Ciphertext scale or level mismatch: ${getEvaluatorErrorMessage(error)}`
+      )
+    }
+    throw error
   } finally {
     if (alignedBalance) {
       alignedBalance.first.delete()

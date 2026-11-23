@@ -8,6 +8,10 @@ import type { Evaluator } from 'node-seal/implementation/evaluator'
 import type { PublicKey } from 'node-seal/implementation/public-key'
 import type { RelinKeys } from 'node-seal/implementation/relin-keys'
 import allowedProfiles from '../profiles.json'
+import {
+  EvaluatorInputError,
+  getEvaluatorErrorMessage,
+} from './evaluatorInputError'
 
 export interface EvaluatorContext {
   seal: SEALLibrary
@@ -72,19 +76,33 @@ export async function loadEvaluatorContext(
     params.load(paramsB64)
   } catch (error) {
     params.delete()
-    throw error
+    throw new EvaluatorInputError(
+      `Invalid Base64 encryption parameters: ${getEvaluatorErrorMessage(error)}`
+    )
   }
 
-  const context = seal.Context(params, true, seal.SecurityLevel.tc128)
+  let context
+  try {
+    context = seal.Context(params, true, seal.SecurityLevel.tc128)
+  } catch (error) {
+    params.delete()
+    throw new EvaluatorInputError(
+      `Invalid CKKS encryption parameters: ${getEvaluatorErrorMessage(error)}`
+    )
+  }
   if (!context.parametersSet()) {
     params.delete()
     context.delete()
-    throw new Error('Invalid CKKS encryption parameters: security or parameter validation failed.')
+    throw new EvaluatorInputError(
+      'Invalid CKKS encryption parameters: security or parameter validation failed.'
+    )
   }
   if (!matchesAllowedProfile(seal, params)) {
     params.delete()
     context.delete()
-    throw new Error('CKKS encryption parameters are outside the allowed profile list.')
+    throw new EvaluatorInputError(
+      'CKKS encryption parameters are outside the allowed profile list.'
+    )
   }
 
   const publicKey = seal.PublicKey()
@@ -98,7 +116,9 @@ export async function loadEvaluatorContext(
     relinKeys.delete()
     context.delete()
     params.delete()
-    throw error
+    throw new EvaluatorInputError(
+      `Invalid public key or relinearization key: ${getEvaluatorErrorMessage(error)}`
+    )
   }
 
   const encryptor = seal.Encryptor(context, publicKey)
