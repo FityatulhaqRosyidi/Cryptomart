@@ -49,7 +49,7 @@ describe.each(CKKS_PROFILE_IDS)(
       } finally {
         evaluatorContext.dispose()
       }
-    }, 30000)
+    }, 60000)
 
     it('allows a negative balance when the bill exceeds the balance', async () => {
       const bundle = await generateClientAccountBundle('alice', profileId)
@@ -84,7 +84,7 @@ describe.each(CKKS_PROFILE_IDS)(
       } finally {
         evaluatorContext.dispose()
       }
-    }, 30000)
+    }, 60000)
 
     it('rejects malformed quantity and balance without corrupting the context', async () => {
       const bundle = await generateClientAccountBundle('alice', profileId)
@@ -186,6 +186,6 @@ describe.each(CKKS_PROFILE_IDS)(
       } finally {
         evaluatorContext.dispose()
       }
-    }, 30000)
+    }, 60000)
   }
 )

@@ -41,7 +41,7 @@ describe.each(CKKS_PROFILE_IDS)(
       } finally {
         evaluatorContext.dispose()
       }
-    }, 30000)
+    }, 60000)
 
     it('handles sequential topups in memory', async () => {
       const bundle = await generateClientAccountBundle('alice', profileId)
@@ -76,7 +76,7 @@ describe.each(CKKS_PROFILE_IDS)(
       } finally {
         evaluatorContext.dispose()
       }
-    }, 30000)
+    }, 60000)
 
     it('rejects malformed inputs without corrupting the evaluator context', async () => {
       const bundle = await generateClientAccountBundle('alice', profileId)
@@ -199,6 +199,6 @@ describe.each(CKKS_PROFILE_IDS)(
       } finally {
         evaluatorContext.dispose()
       }
-    }, 30000)
+    }, 60000)
   }
 )

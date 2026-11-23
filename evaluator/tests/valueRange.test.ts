@@ -78,7 +78,9 @@ function summarize(
 }
 
 afterAll(() => {
-  writeValueRangeResults()
+  if (process.env.RUN_BENCH) {
+    writeValueRangeResults()
+  }
 })
 
 describe.each(PROFILE_IDS)(

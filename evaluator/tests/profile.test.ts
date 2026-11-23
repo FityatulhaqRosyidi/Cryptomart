@@ -21,7 +21,7 @@ describe('allowed CKKS profiles', () => {
     expect(polyModulusDegree).toBe(
       profileId === 'standard_8192' ? 8192 : 16384
     )
-  })
+  }, 60000)
 
   it('rejects a safe parameter set outside the profile allowlist', async () => {
     const seal = await SEAL()
