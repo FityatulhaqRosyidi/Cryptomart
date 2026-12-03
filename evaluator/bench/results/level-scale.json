@@ -1,0 +1,510 @@
+[
+  {
+    "profile": "standard_8192",
+    "case": "level_scale",
+    "primes": [
+      {
+        "value": "1152921504606748673",
+        "bits": 60
+      },
+      {
+        "value": "1099510890497",
+        "bits": 40
+      },
+      {
+        "value": "1099511480321",
+        "bits": 40
+      },
+      {
+        "value": "1152921504606830593",
+        "bits": 60
+      }
+    ],
+    "slotCount": 4096,
+    "maxCoeffModulusBitsTc128": 218,
+    "fresh": {
+      "level": 2,
+      "log2Scale": 40,
+      "size": 2
+    },
+    "steps": [
+      {
+        "flow": "transact_with_discount",
+        "operation": "multiply",
+        "level": 2,
+        "log2Scale": 79.99999980652082,
+        "size": 3
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "relinearize",
+        "level": 2,
+        "log2Scale": 79.99999980652082,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "rescaleToNext",
+        "level": 1,
+        "log2Scale": 40,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "cipherModSwitchTo",
+        "level": 1,
+        "log2Scale": 39.99999903259857,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "multiply",
+        "level": 1,
+        "log2Scale": 79.99999903259858,
+        "size": 3
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "relinearize",
+        "level": 1,
+        "log2Scale": 79.99999903259858,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "rescaleToNext",
+        "level": 0,
+        "log2Scale": 40,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "cipherModSwitchTo",
+        "level": 0,
+        "log2Scale": 40,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "sub",
+        "level": 0,
+        "log2Scale": 40,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "cipherModSwitchTo",
+        "level": 0,
+        "log2Scale": 40,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "sub",
+        "level": 0,
+        "log2Scale": 40,
+        "size": 2
+      },
+      {
+        "flow": "topup_after_transact",
+        "operation": "cipherModSwitchTo",
+        "level": 0,
+        "log2Scale": 40,
+        "size": 2
+      },
+      {
+        "flow": "topup_after_transact",
+        "operation": "add",
+        "level": 0,
+        "log2Scale": 40,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "multiply",
+        "level": 2,
+        "log2Scale": 79.99999980652082,
+        "size": 3
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "relinearize",
+        "level": 2,
+        "log2Scale": 79.99999980652082,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "rescaleToNext",
+        "level": 1,
+        "log2Scale": 40,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "cipherModSwitchTo",
+        "level": 1,
+        "log2Scale": 39.99999903259857,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "multiply",
+        "level": 1,
+        "log2Scale": 79.99999903259858,
+        "size": 3
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "relinearize",
+        "level": 1,
+        "log2Scale": 79.99999903259858,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "rescaleToNext",
+        "level": 0,
+        "log2Scale": 40,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "cipherModSwitchTo",
+        "level": 0,
+        "log2Scale": 40,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "sub",
+        "level": 0,
+        "log2Scale": 40,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "sub",
+        "level": 0,
+        "log2Scale": 40,
+        "size": 2
+      }
+    ],
+    "values": [
+      {
+        "name": "bill_1",
+        "expected": 22000,
+        "decrypted": 21999.999995747683,
+        "level": 0,
+        "log2Scale": 40,
+        "size": 2
+      },
+      {
+        "name": "balance_1",
+        "expected": 78000,
+        "decrypted": 78000.00000425208,
+        "level": 0,
+        "log2Scale": 40,
+        "size": 2
+      },
+      {
+        "name": "balance_topup",
+        "expected": 83000,
+        "decrypted": 83000.000004252,
+        "level": 0,
+        "log2Scale": 40,
+        "size": 2
+      },
+      {
+        "name": "balance_2",
+        "expected": 58000,
+        "decrypted": 58000.00001360077,
+        "level": 0,
+        "log2Scale": 40,
+        "size": 2
+      }
+    ]
+  },
+  {
+    "profile": "standard_8192",
+    "case": "add_without_alignment",
+    "differentLevel": "encrypted1 and encrypted2 parameter mismatch",
+    "differentScale": "scale mismatch"
+  },
+  {
+    "profile": "standard_8192",
+    "case": "topup_after_transact_range",
+    "nominal": 1000000000,
+    "expected": 1000099000,
+    "decrypted": 1000099000.0000005,
+    "error": 4.76837158203125e-7,
+    "tolerance": 0.05,
+    "passed": true
+  },
+  {
+    "profile": "standard_8192",
+    "case": "topup_after_transact_range",
+    "nominal": 3000000000,
+    "expected": 3000099000,
+    "decrypted": -818236482.0944293,
+    "error": 3818335482.094429,
+    "tolerance": 0.05,
+    "passed": false
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "level_scale",
+    "primes": [
+      {
+        "value": "1152921504606683137",
+        "bits": 60
+      },
+      {
+        "value": "35184370352129",
+        "bits": 45
+      },
+      {
+        "value": "35184370941953",
+        "bits": 45
+      },
+      {
+        "value": "35184371138561",
+        "bits": 45
+      },
+      {
+        "value": "1152921504606748673",
+        "bits": 60
+      }
+    ],
+    "slotCount": 8192,
+    "maxCoeffModulusBitsTc128": 438,
+    "fresh": {
+      "level": 3,
+      "log2Scale": 45,
+      "size": 2
+    },
+    "steps": [
+      {
+        "flow": "transact_with_discount",
+        "operation": "multiply",
+        "level": 3,
+        "log2Scale": 89.99999996103521,
+        "size": 3
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "relinearize",
+        "level": 3,
+        "log2Scale": 89.99999996103521,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "rescaleToNext",
+        "level": 2,
+        "log2Scale": 45,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "cipherModSwitchTo",
+        "level": 2,
+        "log2Scale": 44.99999995297353,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "multiply",
+        "level": 2,
+        "log2Scale": 89.99999995297354,
+        "size": 3
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "relinearize",
+        "level": 2,
+        "log2Scale": 89.99999995297354,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "rescaleToNext",
+        "level": 1,
+        "log2Scale": 45,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "cipherModSwitchTo",
+        "level": 1,
+        "log2Scale": 45,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "sub",
+        "level": 1,
+        "log2Scale": 45,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "cipherModSwitchTo",
+        "level": 1,
+        "log2Scale": 45,
+        "size": 2
+      },
+      {
+        "flow": "transact_with_discount",
+        "operation": "sub",
+        "level": 1,
+        "log2Scale": 45,
+        "size": 2
+      },
+      {
+        "flow": "topup_after_transact",
+        "operation": "cipherModSwitchTo",
+        "level": 1,
+        "log2Scale": 45,
+        "size": 2
+      },
+      {
+        "flow": "topup_after_transact",
+        "operation": "add",
+        "level": 1,
+        "log2Scale": 45,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "multiply",
+        "level": 3,
+        "log2Scale": 89.99999996103521,
+        "size": 3
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "relinearize",
+        "level": 3,
+        "log2Scale": 89.99999996103521,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "rescaleToNext",
+        "level": 2,
+        "log2Scale": 45,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "cipherModSwitchTo",
+        "level": 2,
+        "log2Scale": 44.99999995297353,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "multiply",
+        "level": 2,
+        "log2Scale": 89.99999995297354,
+        "size": 3
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "relinearize",
+        "level": 2,
+        "log2Scale": 89.99999995297354,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "rescaleToNext",
+        "level": 1,
+        "log2Scale": 45,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "cipherModSwitchTo",
+        "level": 1,
+        "log2Scale": 45,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "sub",
+        "level": 1,
+        "log2Scale": 45,
+        "size": 2
+      },
+      {
+        "flow": "transact_without_discount",
+        "operation": "sub",
+        "level": 1,
+        "log2Scale": 45,
+        "size": 2
+      }
+    ],
+    "values": [
+      {
+        "name": "bill_1",
+        "expected": 22000,
+        "decrypted": 22000.000000731172,
+        "level": 1,
+        "log2Scale": 45,
+        "size": 2
+      },
+      {
+        "name": "balance_1",
+        "expected": 78000,
+        "decrypted": 77999.99999926891,
+        "level": 1,
+        "log2Scale": 45,
+        "size": 2
+      },
+      {
+        "name": "balance_topup",
+        "expected": 83000,
+        "decrypted": 82999.9999992689,
+        "level": 1,
+        "log2Scale": 45,
+        "size": 2
+      },
+      {
+        "name": "balance_2",
+        "expected": 58000,
+        "decrypted": 57999.999997124556,
+        "level": 1,
+        "log2Scale": 45,
+        "size": 2
+      }
+    ]
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "add_without_alignment",
+    "differentLevel": "encrypted1 and encrypted2 parameter mismatch",
+    "differentScale": "scale mismatch"
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "topup_after_transact_range",
+    "nominal": 1000000000,
+    "expected": 1000099000,
+    "decrypted": 1000099000,
+    "error": 0,
+    "tolerance": 0.05,
+    "passed": true
+  },
+  {
+    "profile": "high_precision_16384",
+    "case": "topup_after_transact_range",
+    "nominal": 3000000000,
+    "expected": 3000099000,
+    "decrypted": 3000099000,
+    "error": 0,
+    "tolerance": 0.05,
+    "passed": true
+  }
+]

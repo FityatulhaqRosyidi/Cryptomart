@@ -226,6 +226,15 @@ Data mentah dan ringkasan disimpan di `bench/results/raw.json` dan
 `bench/results/standard_8192-artifacts.json` dan
 `bench/results/high_precision_16384-artifacts.json`.
 
+Level, skala, dan ukuran *ciphertext* setelah tiap operasi, galat penjumlahan
+tanpa penyelarasan, serta uji `Topup` bernilai besar sesudah `Transact`
+diperiksa oleh `tests/levelScale.test.ts`. Hasilnya disimpan di
+`bench/results/level-scale.json` dengan perintah:
+
+```sh
+RUN_BENCH=1 npx vitest run tests/levelScale.test.ts
+```
+
 ## Batasan
 
 - Pencocokan pesan SEAL hanya mengenali `scale mismatch`,
