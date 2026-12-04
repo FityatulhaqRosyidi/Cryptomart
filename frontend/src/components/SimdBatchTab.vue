@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Layers, Plus, Trash2, Play, Lock, Cloud } from 'lucide-vue-next'
+import { Layers, Plus, Trash2, Play } from 'lucide-vue-next'
 import { useCryptomartStore } from '../composables/useCryptomartStore'
 import { formatCurrency } from '../services/ckksService'
 
@@ -18,7 +18,6 @@ const defaultEightRows = () => [
 ]
 
 const batchRows = ref(defaultEightRows())
-
 const batchResult = ref<Awaited<ReturnType<typeof store.runSimdBatch>>>(null)
 
 function loadPreset(count: 2 | 8) {
@@ -49,54 +48,32 @@ async function handleRunBatch() {
 
 <template>
   <div class="cv-grid-2">
-    <section class="cv-panel">
-      <div class="cv-panel-head">
-        <div>
-          <div class="cv-overline">Bonus · Vectorized FHE</div>
-          <h2>SIMD Batch Bill Evaluation</h2>
-        </div>
-        <span class="cv-badge cloud">
-          <Cloud :size="10" />
-          1 PACKED CIPHERTEXT
-        </span>
+    <section class="cv-section">
+      <div class="row-between" style="margin-bottom: 4px;">
+        <h2>Multi-Item Instant Quote</h2>
+        <span class="cv-pill primary">{{ batchRows.length }} items queued</span>
       </div>
-      <p class="cv-subtitle">
-        Packs <strong class="cv-num">{{ batchRows.length }}</strong> order quantities into a single
-        CKKS ciphertext (max <span class="cv-num">{{ store.activeProfile.value.slotCount }}</span>
-        slots, unused slots zero-padded) via <code>POST /api/batch-transact</code>.
+      <p class="cv-lead">
+        Estimate multiple orders at once without touching your balance — customize your list below and run a quote.
       </p>
 
-      <!-- CKKS Slot Vector Visualizer -->
-      <div style="margin-bottom: 14px;">
-        <div class="row-between" style="margin-bottom: 6px;">
-          <span class="cv-overline">CKKS Slot Vector Visualizer</span>
-          <span class="cv-num small subtle">
-            {{ batchRows.length }} / {{ store.activeProfile.value.slotCount }} active slots
-          </span>
-        </div>
-        <div class="cv-slot-strip">
-          <span v-for="(row, idx) in batchRows" :key="idx" class="cv-slot-block">
-            S{{ idx }}:{{ row.quantity }}
-          </span>
-          <span class="cv-slot-pad">
-            +{{ Math.max(0, store.activeProfile.value.slotCount - batchRows.length) }} zero-padded
-          </span>
-        </div>
+      <div class="cv-slot-strip">
+        <span v-for="(row, idx) in batchRows" :key="idx" class="cv-slot-block">
+          #{{ idx + 1 }} ×{{ row.quantity }}
+        </span>
+        <span class="cv-slot-pad">
+          {{ store.activeProfile.value.slotCount - batchRows.length }} free capacity
+        </span>
       </div>
 
-      <!-- Preset Buttons -->
       <div class="cv-chip-row" style="margin-bottom: 12px;">
-        <button type="button" class="cv-chip" @click="loadPreset(2)">
-          Load 2-Item Test
-        </button>
-        <button type="button" class="cv-chip" @click="loadPreset(8)">
-          Load 8-Item Mixed Discount Test
-        </button>
+        <button type="button" class="cv-chip" @click="loadPreset(2)">Quick 2-Item Sample</button>
+        <button type="button" class="cv-chip" @click="loadPreset(8)">Full 8-Item Sample</button>
       </div>
 
-      <div style="display: grid; gap: 8px; margin-bottom: 14px;">
+      <div style="display: grid; gap: 6px; margin-bottom: 14px;">
         <div v-for="(row, idx) in batchRows" :key="idx" class="cv-batch-row">
-          <span class="cv-pill cloud cv-num" style="justify-content: center;">#{{ idx }}</span>
+          <span class="cv-pill tertiary cv-num" style="justify-content: center;">#{{ idx + 1 }}</span>
           <select v-model="row.product_id" class="cv-select">
             <option v-for="p in store.state.products" :key="p.product_id" :value="p.product_id">
               {{ p.name }}
@@ -116,7 +93,7 @@ async function handleRunBatch() {
           </select>
           <button
             class="cv-btn cv-btn-danger cv-btn-sm"
-            aria-label="Remove slot item"
+            aria-label="Remove item"
             @click="removeRow(idx)"
           >
             <Trash2 :size="13" />
@@ -126,7 +103,7 @@ async function handleRunBatch() {
 
       <div class="row-gap">
         <button class="cv-btn cv-btn-secondary" @click="addRow">
-          <Plus :size="15" /> Add Slot Item
+          <Plus :size="15" /> Add Item
         </button>
         <button
           class="cv-btn cv-btn-primary"
@@ -134,55 +111,34 @@ async function handleRunBatch() {
           :disabled="store.state.busy || !store.activeAccount.value"
           @click="handleRunBatch"
         >
-          <Play :size="15" /> Evaluate {{ batchRows.length }} Bills in 1 Ciphertext
+          <Play :size="15" /> Calculate {{ batchRows.length }} Quotes
         </button>
       </div>
     </section>
 
-    <section class="cv-panel">
-      <div class="cv-panel-head">
-        <div>
-          <div class="cv-overline">Parallel Slot Output</div>
-          <h2>SIMD Batch Results & Accuracy</h2>
-        </div>
-        <span class="cv-badge client">
-          <Lock :size="10" />
-          CLIENT DECRYPTED
-        </span>
-      </div>
-      <p class="cv-subtitle">
-        Compares each decoded CKKS slot against exact client reference calculation (no balance
-        mutation).
+    <section class="cv-section">
+      <h2>Quote Breakdown</h2>
+      <p class="cv-lead">
+        Compare each item's quoted price side by side — ready whenever you run a batch quote.
       </p>
 
-      <div v-if="batchResult" style="display: grid; gap: 14px;">
+      <div v-if="batchResult" class="cv-stack" style="gap: 12px;">
         <div class="cv-spec-grid">
           <div class="cv-spec-tile">
-            <span>End-to-End</span>
-            <strong class="cv-num">{{ batchResult.endToEndMs.toFixed(2) }} ms</strong>
+            <span>Total Time</span>
+            <strong class="cv-num">{{ batchResult.endToEndMs.toFixed(1) }} ms</strong>
           </div>
           <div class="cv-spec-tile">
-            <span>Client Crypto</span>
-            <strong class="cv-num">{{ batchResult.clientCryptoMs.toFixed(2) }} ms</strong>
+            <span>Device</span>
+            <strong class="cv-num">{{ batchResult.clientCryptoMs.toFixed(1) }} ms</strong>
           </div>
           <div v-if="batchResult.serverEvalMs !== undefined" class="cv-spec-tile">
-            <span>Server Eval</span>
-            <strong class="cv-num">{{ batchResult.serverEvalMs.toFixed(2) }} ms</strong>
+            <span>Server</span>
+            <strong class="cv-num">{{ batchResult.serverEvalMs.toFixed(1) }} ms</strong>
           </div>
           <div class="cv-spec-tile">
-            <span>Payload Size</span>
+            <span>Transfer</span>
             <strong class="cv-num">{{ (batchResult.ciphertextBase64Bytes / 1024).toFixed(1) }} KiB</strong>
-          </div>
-        </div>
-
-        <div>
-          <div class="cv-overline" style="margin-bottom: 6px;">Single Result Ciphertext (Base64)</div>
-          <div class="cv-ct-pill">
-            <Lock :size="11" style="flex-shrink: 0;" />
-            <span class="cv-ct-pill-text cv-mono-ct">{{ batchResult.bills_ct_preview }}</span>
-          </div>
-          <div class="small subtle cv-num" style="margin-top: 4px;">
-            {{ batchResult.ciphertextBinaryBytes }} B bin / {{ batchResult.ciphertextBase64Bytes }} B Base64
           </div>
         </div>
 
@@ -190,30 +146,27 @@ async function handleRunBatch() {
           <table>
             <thead>
               <tr>
-                <th>Slot</th>
-                <th>Item & Disc</th>
-                <th>Reference Bill</th>
-                <th>Decrypted Bill</th>
-                <th>Abs Error</th>
+                <th>#</th>
+                <th>Item &amp; Promo</th>
+                <th>Expected</th>
+                <th>Quoted</th>
+                <th>Variance</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="s in batchResult.slotResults" :key="s.slot">
-                <td><span class="cv-pill cloud cv-num">#{{ s.slot }}</span></td>
+                <td class="cv-num subtle">#{{ s.slot + 1 }}</td>
                 <td>
-                  <div style="font-weight: 600; color: var(--cv-text-primary);">
+                  <div style="font-weight: 600;">
                     {{ s.product_name }} <span class="cv-num muted">× {{ s.quantity }}</span>
                   </div>
                   <div class="subtle small cv-num">{{ s.discount_code }}</div>
                 </td>
                 <td class="cv-num">{{ formatCurrency(s.reference_bill) }}</td>
-                <td>
-                  <div class="cv-num" style="font-weight: 600; color: var(--cv-text-primary);">
-                    {{ formatCurrency(s.decrypted_bill) }}
-                  </div>
-                  <div class="cv-num small subtle">{{ s.decrypted_bill.toFixed(8) }}</div>
+                <td class="cv-num" style="font-weight: 600;">
+                  {{ formatCurrency(s.decrypted_bill) }}
                 </td>
-                <td class="cv-num small">{{ s.abs_error.toExponential(3) }}</td>
+                <td class="cv-num small subtle">{{ s.abs_error.toExponential(2) }}</td>
               </tr>
             </tbody>
           </table>
@@ -221,8 +174,8 @@ async function handleRunBatch() {
       </div>
 
       <div v-else class="cv-empty">
-        <Layers :size="30" style="color: var(--cv-cloud-solid); opacity: 0.7;" />
-        <div>Click "Evaluate Bills in 1 Ciphertext" to test SIMD slot packing.</div>
+        <Layers :size="26" class="subtle" />
+        <div>Run a multi-item quote on the left to see every item's total here.</div>
       </div>
     </section>
   </div>
