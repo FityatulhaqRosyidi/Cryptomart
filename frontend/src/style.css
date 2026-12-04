@@ -129,6 +129,7 @@ textarea {
   font-family: var(--cv-font-mono);
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1, 'lnum' 1;
+  overflow-wrap: anywhere;
 }
 
 .cv-overline {
@@ -370,6 +371,8 @@ textarea {
   border-radius: var(--cv-radius-lg);
   padding: 20px;
   box-shadow: var(--cv-shadow-float);
+  min-width: 0;
+  overflow: hidden;
 }
 
 .cv-section-sticky {
@@ -381,6 +384,9 @@ textarea {
   background: var(--cv-inset);
   border-radius: var(--cv-radius-md);
   padding: 14px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .cv-section h2 {
@@ -630,9 +636,15 @@ textarea {
   color: var(--cv-tertiary);
   font-family: var(--cv-font-mono);
   font-size: 0.72rem;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .cv-ct-pill-text {
+  display: block;
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

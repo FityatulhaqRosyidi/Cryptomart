@@ -142,7 +142,7 @@ async function handleCheckout() {
       <div class="cv-inset" style="margin-bottom: 14px;">
         <div class="row-between">
           <span class="small muted">Estimated Total</span>
-          <strong class="cv-num" style="font-size: 1.15rem;">
+          <strong class="cv-num" style="font-size: 1.15rem; text-align: right; max-width: 100%;">
             {{ formatCurrency(referenceBill) }}
           </strong>
         </div>
@@ -174,21 +174,33 @@ async function handleCheckout() {
       </button>
 
       <!-- Compact Latest Order Receipt -->
-      <div v-if="lastTxResult" class="cv-inset" style="margin-top: 16px; display: grid; gap: 10px;">
-        <div class="row-between">
-          <span class="row-gap small" style="font-weight: 600; color: var(--cv-primary-text);">
+      <div
+        v-if="lastTxResult"
+        class="cv-inset"
+        style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px;"
+      >
+        <div class="row-between" style="min-width: 0;">
+          <span class="row-gap small" style="font-weight: 600; color: var(--cv-primary-text); flex-shrink: 0;">
             <CheckCircle2 :size="15" /> Order Confirmed
           </span>
-          <span class="cv-pill tertiary cv-num">{{ lastTxResult.transaction_id }}</span>
+          <span
+            class="cv-pill tertiary cv-num"
+            style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+          >
+            {{ lastTxResult.transaction_id }}
+          </span>
         </div>
-        <div class="row-between small">
-          <span class="muted">Final Bill</span>
-          <strong class="cv-num">{{ lastTxResult.decBill.roundedDisplay }}</strong>
+        <div class="row-between small" style="min-width: 0;">
+          <span class="muted" style="flex-shrink: 0;">Final Bill</span>
+          <strong class="cv-num" style="text-align: right; min-width: 0; max-width: 100%;">
+            {{ lastTxResult.decBill.roundedDisplay }}
+          </strong>
         </div>
-        <div class="row-between small">
-          <span class="muted">Remaining Balance</span>
+        <div class="row-between small" style="min-width: 0;">
+          <span class="muted" style="flex-shrink: 0;">Remaining Balance</span>
           <strong
             class="cv-num"
+            style="text-align: right; min-width: 0; max-width: 100%;"
             :style="{
               color:
                 lastTxResult.decBalance.rawValue < -0.0001
@@ -199,8 +211,8 @@ async function handleCheckout() {
             {{ lastTxResult.decBalance.roundedDisplay }}
           </strong>
         </div>
-        <div class="cv-ct-pill">
-          <span class="cv-ct-pill-text">Receipt proof: {{ lastTxResult.decBill.ciphertextPreview }}</span>
+        <div class="cv-ct-pill" style="background: var(--cv-panel);" :title="lastTxResult.decBill.ciphertextPreview">
+          <span class="cv-ct-pill-text">Receipt: {{ lastTxResult.decBill.ciphertextPreview }}</span>
         </div>
       </div>
     </aside>
