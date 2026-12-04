@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import {
   Shield,
   ShoppingBag,
   History,
   Activity,
+  User,
   Server,
   X,
   Sun,
   Moon,
   Menu,
-  ChevronDown,
 } from 'lucide-vue-next'
 import { useCryptomartStore } from './composables/useCryptomartStore'
 import StorefrontTab from './components/StorefrontTab.vue'
@@ -20,10 +20,10 @@ import KeyVaultTab from './components/KeyVaultTab.vue'
 import SimdBatchTab from './components/SimdBatchTab.vue'
 import MetricsApiTab from './components/MetricsApiTab.vue'
 
-type PageId = 'shop' | 'account' | 'lab'
+type PageId = 'account' | 'store' | 'orders' | 'lab'
 
 const store = useCryptomartStore()
-const activePage = ref<PageId>('shop')
+const activePage = ref<PageId>('account')
 const menuOpen = ref(false)
 const menuRef = ref<HTMLElement | null>(null)
 const apiBaseInput = ref(store.state.apiBaseUrl)
@@ -31,14 +31,19 @@ const theme = ref<'dark' | 'light'>('dark')
 
 const pages: Array<{ id: PageId; label: string; desc: string }> = [
   {
-    id: 'shop',
-    label: 'Store & Wallet',
-    desc: 'Check balance, add funds, and shop items',
+    id: 'account',
+    label: 'Account',
+    desc: 'Wallet balance, top-up, and account backup vault',
   },
   {
-    id: 'account',
-    label: 'Orders & Vault',
-    desc: 'View past purchases and back up your account',
+    id: 'store',
+    label: 'Store',
+    desc: 'Browse featured items and place orders',
+  },
+  {
+    id: 'orders',
+    label: 'Orders',
+    desc: 'View your past purchases and receipts',
   },
   {
     id: 'lab',
@@ -46,10 +51,6 @@ const pages: Array<{ id: PageId; label: string; desc: string }> = [
     desc: 'Multi-item quotes and live network monitor',
   },
 ]
-
-const currentPageMeta = computed(
-  () => pages.find((p) => p.id === activePage.value) ?? pages[0]
-)
 
 function selectPage(id: PageId) {
   activePage.value = id
@@ -112,22 +113,16 @@ function applyApiUrl() {
     <div class="cv-header-wrap">
       <header class="cv-topbar">
         <div class="cv-brand-group">
-          <div class="cv-brand-mark" aria-hidden="true">
-            <Shield :size="18" />
-          </div>
-          <h1 class="cv-brand-name">Cryptomart</h1>
-
-          <!-- Floating Menu Button -->
+          <!-- Icon-only 3-bar Menu Button at far top-left -->
           <div ref="menuRef" class="cv-menu-anchor">
             <button
-              class="cv-menu-trigger"
+              class="cv-icon-btn"
+              aria-label="Open navigation menu"
               aria-haspopup="menu"
               :aria-expanded="menuOpen"
               @click="menuOpen = !menuOpen"
             >
-              <Menu :size="15" />
-              <span>{{ currentPageMeta.label }}</span>
-              <ChevronDown :size="14" class="muted" />
+              <Menu :size="18" />
             </button>
 
             <div v-if="menuOpen" class="cv-menu-popover" role="menu">
@@ -139,8 +134,9 @@ function applyApiUrl() {
                 role="menuitem"
                 @click="selectPage(p.id)"
               >
-                <ShoppingBag v-if="p.id === 'shop'" :size="16" style="margin-top: 2px; flex-shrink: 0;" />
-                <History v-else-if="p.id === 'account'" :size="16" style="margin-top: 2px; flex-shrink: 0;" />
+                <User v-if="p.id === 'account'" :size="16" style="margin-top: 2px; flex-shrink: 0;" />
+                <ShoppingBag v-else-if="p.id === 'store'" :size="16" style="margin-top: 2px; flex-shrink: 0;" />
+                <History v-else-if="p.id === 'orders'" :size="16" style="margin-top: 2px; flex-shrink: 0;" />
                 <Activity v-else :size="16" style="margin-top: 2px; flex-shrink: 0;" />
                 <div>
                   <div class="cv-menu-item-title">{{ p.label }}</div>
@@ -149,6 +145,11 @@ function applyApiUrl() {
               </button>
             </div>
           </div>
+
+          <div class="cv-brand-mark" aria-hidden="true">
+            <Shield :size="18" />
+          </div>
+          <h1 class="cv-brand-name">Cryptomart</h1>
         </div>
 
         <div class="cv-topbar-controls">
@@ -216,19 +217,23 @@ function applyApiUrl() {
         </button>
       </div>
 
-      <!-- Page 1: Combined Store & Wallet -->
-      <div v-if="activePage === 'shop'" class="cv-stack">
+      <!-- Section 1: Account (Wallet + Vault) -->
+      <div v-if="activePage === 'account'" class="cv-stack">
         <WalletTab />
-        <StorefrontTab />
-      </div>
-
-      <!-- Page 2: Combined Orders & Key Vault -->
-      <div v-else-if="activePage === 'account'" class="cv-stack">
-        <HistoryTab />
         <KeyVaultTab />
       </div>
 
-      <!-- Page 3: Combined Batch & Live Network Monitor -->
+      <!-- Section 2: Store -->
+      <div v-else-if="activePage === 'store'" class="cv-stack">
+        <StorefrontTab />
+      </div>
+
+      <!-- Section 3: Orders -->
+      <div v-else-if="activePage === 'orders'" class="cv-stack">
+        <HistoryTab />
+      </div>
+
+      <!-- Section 4: Batch & Network -->
       <div v-else class="cv-stack">
         <MetricsApiTab />
         <SimdBatchTab />

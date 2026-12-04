@@ -169,7 +169,7 @@ async function handleCheckout() {
         {{
           store.activeAccount.value
             ? 'Place Private Order'
-            : 'Activate Your Account Above First'
+            : 'Activate Your Account First (Menu → Account)'
         }}
       </button>
 
