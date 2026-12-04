@@ -159,10 +159,9 @@ textarea {
 }
 
 .cv-topbar {
-  max-width: 1280px;
   width: 100%;
-  margin: 0 auto;
-  padding: 12px 24px;
+  margin: 0;
+  padding: 12px clamp(14px, 2.5vw, 36px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -356,10 +355,9 @@ textarea {
 
 /* Main Content */
 .cv-main {
-  max-width: 1280px;
   width: 100%;
-  margin: 0 auto;
-  padding: 16px 24px 48px;
+  margin: 0;
+  padding: 18px clamp(14px, 2.5vw, 36px) 48px;
   flex: 1;
 }
 
@@ -428,15 +426,15 @@ textarea {
 
 .cv-grid-store {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(330px, 0.92fr);
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
+  gap: 20px;
   align-items: start;
 }
 
 .cv-grid-products {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
 }
 
 .cv-spec-grid {
