@@ -22,7 +22,8 @@ async function handleTopup() {
 
 <template>
   <div class="grid-2">
-    <div class="card">
+    <section class="card">
+      <div class="section-eyebrow">Account Setup</div>
       <h2>1. Activate Account (Activate)</h2>
       <p class="card-subtitle">
         Generates <code>sk</code>, <code>pk</code>, <code>rk</code>, and CKKS parameters in browser
@@ -48,34 +49,56 @@ async function handleTopup() {
             {{ prof.name }}
           </option>
         </select>
-        <div class="muted small" style="margin-top: 6px;">
+        <p class="muted small" style="margin: 8px 0 10px;">
           {{ CKKS_PROFILES[selectedProfileId].description }}
-          <div class="mono" style="margin-top: 4px;">
-            N={{ CKKS_PROFILES[selectedProfileId].polyModulusDegree }}, ModChain=[{{
-              CKKS_PROFILES[selectedProfileId].coeffModulusBitSizes.join(', ')
-            }}], Δ=2^{{ CKKS_PROFILES[selectedProfileId].scaleBits }}, Security={{
-              CKKS_PROFILES[selectedProfileId].securityLevel
-            }}
+        </p>
+        <div class="kpi-grid">
+          <div class="kpi-tile">
+            <span>Poly Degree (N)</span>
+            <strong class="mono">{{ CKKS_PROFILES[selectedProfileId].polyModulusDegree }}</strong>
+          </div>
+          <div class="kpi-tile">
+            <span>Scale (Δ)</span>
+            <strong class="mono">2^{{ CKKS_PROFILES[selectedProfileId].scaleBits }}</strong>
+          </div>
+          <div class="kpi-tile">
+            <span>Security</span>
+            <strong class="mono">{{ CKKS_PROFILES[selectedProfileId].securityLevel }}</strong>
+          </div>
+          <div class="kpi-tile">
+            <span>ModChain</span>
+            <strong class="mono">
+              [{{ CKKS_PROFILES[selectedProfileId].coeffModulusBitSizes.join(', ') }}]
+            </strong>
           </div>
         </div>
       </div>
 
-      <button class="btn btn-primary" :disabled="store.state.busy" @click="handleActivate">
+      <button
+        class="btn btn-primary"
+        style="width: 100%;"
+        :disabled="store.state.busy"
+        @click="handleActivate"
+      >
         <KeyRound :size="16" />
         Generate Keys Locally & Activate Account
       </button>
-    </div>
+    </section>
 
-    <div class="card">
+    <section class="card">
+      <div class="section-eyebrow">Encrypted Wallet</div>
       <h2>2. Wallet Balance & Top-Up (CheckBalance / Topup)</h2>
       <p class="card-subtitle">
         Encrypted balance is fetched from <code>GET /api/balance/:userId</code> and decrypted
         locally. Top-up supports integers and decimals via <code>POST /api/topup</code>.
       </p>
 
-      <div v-if="!store.activeAccount.value" class="muted small" style="padding: 16px 0;">
-        No active account selected. Activate a new account on the left or import keys in the Key
-        Vault tab.
+      <div v-if="!store.activeAccount.value" class="empty-state">
+        <Wallet :size="30" />
+        <div>
+          No active account selected. Activate a new account on the left or import keys in the Key
+          Vault tab.
+        </div>
       </div>
 
       <template v-else>
@@ -93,62 +116,87 @@ async function handleTopup() {
           </div>
         </div>
 
-        <div class="row-between" style="margin-bottom: 12px;">
-          <div class="row-gap">
-            <Wallet :size="18" />
-            <strong>Active User:</strong>
-            <span class="pill accent mono">{{ store.activeAccount.value.user_id }}</span>
+        <div class="wallet-hero">
+          <div class="row-between" style="margin-bottom: 10px;">
+            <div class="row-gap">
+              <Wallet :size="16" />
+              <span class="wallet-hero-label">Active Account</span>
+              <span
+                class="pill mono"
+                style="background: rgba(255, 255, 255, 0.16); color: #fff; border-color: rgba(255, 255, 255, 0.28);"
+              >
+                {{ store.activeAccount.value.user_id }}
+              </span>
+            </div>
+            <button
+              class="btn btn-secondary btn-sm"
+              :disabled="store.state.busy"
+              @click="store.checkBalance"
+            >
+              <RefreshCw :size="14" />
+              CheckBalance
+            </button>
           </div>
-          <button
-            class="btn btn-secondary btn-sm"
-            :disabled="store.state.busy"
-            @click="store.checkBalance"
-          >
-            <RefreshCw :size="14" />
-            CheckBalance
-          </button>
+
+          <div v-if="store.state.latestBalanceResult">
+            <div class="wallet-hero-label">Decrypted Balance</div>
+            <div
+              class="wallet-hero-amount"
+              :class="{ negative: store.isNegativeBalance.value }"
+            >
+              {{ store.state.latestBalanceResult.roundedDisplay }}
+            </div>
+            <div class="wallet-hero-meta mono">
+              <span>Raw: {{ store.state.latestBalanceResult.rawValue.toFixed(10) }}</span>
+              <span v-if="store.activeAccount.value.reference_balance !== undefined">
+                Ref: {{ store.activeAccount.value.reference_balance }} (|y - ŷ| =
+                {{
+                  Math.abs(
+                    store.activeAccount.value.reference_balance -
+                      store.state.latestBalanceResult.rawValue
+                  ).toExponential(3)
+                }})
+              </span>
+            </div>
+          </div>
+          <div v-else class="wallet-hero-meta">
+            Click <strong>CheckBalance</strong> to fetch and decrypt your latest on-server balance.
+          </div>
         </div>
 
-        <div v-if="store.state.latestBalanceResult" class="cipher-pair" style="margin-bottom: 16px;">
+        <div
+          v-if="store.state.latestBalanceResult"
+          class="cipher-pair"
+          style="margin-bottom: 16px;"
+        >
           <div>
             <div class="cipher-box-label">Encrypted Balance (Base64 Preview)</div>
             <div class="cipher-snippet">
               {{ store.state.latestBalanceResult.ciphertextPreview }}
             </div>
-            <div class="muted small" style="margin-top: 6px;">
+            <div class="muted small mono" style="margin-top: 6px;">
               {{ store.state.latestBalanceResult.ciphertextBinaryBytes }} B bin /
               {{ store.state.latestBalanceResult.ciphertextBase64Bytes }} B Base64
             </div>
           </div>
           <div>
-            <div class="cipher-box-label">Decrypted Balance (Unrounded & Display)</div>
+            <div class="cipher-box-label">Decryption Status</div>
             <div
-              style="font-size: 1.35rem; font-weight: 700;"
+              class="mono"
+              style="font-size: 1.12rem; font-weight: 800;"
               :style="{
                 color: store.isNegativeBalance.value ? 'var(--danger)' : 'var(--success)',
               }"
             >
               {{ store.state.latestBalanceResult.roundedDisplay }}
             </div>
-            <div class="mono small muted">
-              Raw float: {{ store.state.latestBalanceResult.rawValue.toFixed(10) }}
-            </div>
-            <div
-              v-if="store.activeAccount.value.reference_balance !== undefined"
-              class="mono small muted"
-            >
-              Client Ref: {{ store.activeAccount.value.reference_balance }} (|y - ŷ| =
-              {{
-                Math.abs(
-                  store.activeAccount.value.reference_balance -
-                    store.state.latestBalanceResult.rawValue
-                ).toExponential(3)
-              }})
+            <div class="muted small" style="margin-top: 4px;">
+              Decrypted locally in browser WASM using your private <code>sk</code>.
             </div>
           </div>
         </div>
 
-        <div class="form-group">
+        <div class="form-group" style="margin-bottom: 0;">
           <label for="topup-amt">Top-Up Nominal (supports decimals, e.g., 12500.75)</label>
           <div class="row-gap">
             <input
@@ -158,10 +206,10 @@ async function handleTopup() {
               step="any"
               min="0.01"
               class="input mono"
-              style="flex: 1;"
+              style="flex: 1; min-width: 160px;"
             />
             <button
-              class="btn btn-primary"
+              class="btn btn-cta"
               :disabled="store.state.busy"
               @click="handleTopup"
             >
@@ -171,6 +219,6 @@ async function handleTopup() {
           </div>
         </div>
       </template>
-    </div>
+    </section>
   </div>
 </template>

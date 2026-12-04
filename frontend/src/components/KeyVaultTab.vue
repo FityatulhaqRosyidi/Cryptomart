@@ -134,7 +134,8 @@ async function handleCrossDecryptTest() {
 
 <template>
   <div class="grid-2">
-    <div class="card">
+    <section class="card">
+      <div class="section-eyebrow">Client Key Storage</div>
       <h2>Local Key Vault & Artifact Export (Client Only)</h2>
       <p class="card-subtitle">
         Secret key (<code>sk</code>) never leaves this device. Export artifacts to reopen your
@@ -143,9 +144,9 @@ async function handleCrossDecryptTest() {
 
       <div v-if="store.activeAccount.value" style="display: grid; gap: 14px;">
         <div class="row-between">
-          <div>
-            <strong>Active Account:</strong>
-            <span class="pill accent mono" style="margin-left: 8px;">
+          <div class="row-gap">
+            <strong style="color: var(--navy);">Active Account:</strong>
+            <span class="pill accent mono">
               {{ store.activeAccount.value.user_id }}
             </span>
           </div>
@@ -176,7 +177,10 @@ async function handleCrossDecryptTest() {
                 </td>
               </tr>
               <tr>
-                <td><strong>Secret Key (sk)</strong> <span class="pill danger">LOCAL ONLY</span></td>
+                <td>
+                  <strong>Secret Key (sk)</strong>
+                  <span class="pill danger" style="margin-left: 6px;">LOCAL ONLY</span>
+                </td>
                 <td class="mono">{{ store.activeAccount.value.artifact_sizes.secretKeyBinaryBytes }} B</td>
                 <td class="mono">{{ store.activeAccount.value.artifact_sizes.secretKeyBase64Bytes }} B</td>
                 <td>
@@ -228,7 +232,7 @@ async function handleCrossDecryptTest() {
           </div>
           <button
             class="btn btn-secondary btn-sm"
-            style="margin-top: 6px;"
+            style="margin-top: 8px;"
             @click="arbitraryCiphertext = store.activeAccount.value!.last_balance_ct_b64!"
           >
             Copy Latest Balance Ciphertext to U03 Tester
@@ -236,12 +240,14 @@ async function handleCrossDecryptTest() {
         </div>
       </div>
 
-      <div v-else class="muted small">
-        No active account selected in local vault.
+      <div v-else class="empty-state">
+        <Key :size="28" />
+        <div>No active account selected in local vault.</div>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
+    <section class="card">
+      <div class="section-eyebrow">Restore Session</div>
       <h2>Import Existing Account Keys (Persistence U02)</h2>
       <p class="card-subtitle">
         Load previously exported parameters and keys to restore an existing account session.
@@ -252,7 +258,7 @@ async function handleCrossDecryptTest() {
         <input type="file" accept=".json" class="input" @change="(e) => handleFileRead(e, 'bundle')" />
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2" style="gap: 12px;">
         <div class="form-group">
           <label>User ID</label>
           <input v-model="importUserId" type="text" class="input" placeholder="alice" />
@@ -267,7 +273,7 @@ async function handleCrossDecryptTest() {
         </div>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2" style="gap: 12px;">
         <div class="form-group">
           <label>params.json (or Base64)</label>
           <input type="file" class="input" @change="(e) => handleFileRead(e, 'params')" />
@@ -288,15 +294,17 @@ async function handleCrossDecryptTest() {
 
       <button
         class="btn btn-primary"
+        style="width: 100%;"
         :disabled="store.state.busy || !importParamsB64 || !importSecretKeyB64"
         @click="handleImportSubmit"
       >
         <Upload :size="16" /> Validate & Import Account Into Vault
       </button>
 
-      <hr style="border: none; border-top: 1px solid var(--border); margin: 22px 0;" />
+      <hr class="card-divider" />
 
-      <h3><ShieldAlert :size="16" style="vertical-align: text-bottom;" /> Cross-User Isolation Test (Scenario U03)</h3>
+      <div class="section-eyebrow">Security Verification</div>
+      <h3><ShieldAlert :size="16" style="color: var(--orange);" /> Cross-User Isolation Test (Scenario U03)</h3>
       <p class="card-subtitle">
         Paste a Base64 ciphertext from User A, switch to User B in the top bar, and attempt local
         decryption with User B's <code>sk</code>.
@@ -317,16 +325,16 @@ async function handleCrossDecryptTest() {
         <Key :size="14" /> Attempt Decrypt with Active Account sk
       </button>
 
-      <div v-if="crossDecryptResult" class="banner warning" style="margin-top: 12px;">
+      <div v-if="crossDecryptResult" class="banner warning" style="margin-top: 14px; margin-bottom: 0;">
         <div>
           <strong>Decrypted with wrong key:</strong> {{ crossDecryptResult.roundedDisplay }} (raw:
           <span class="mono">{{ crossDecryptResult.rawValue }}</span>) — garbage/noise output
           confirming key isolation!
         </div>
       </div>
-      <div v-if="crossDecryptError" class="banner error" style="margin-top: 12px;">
+      <div v-if="crossDecryptError" class="banner error" style="margin-top: 14px; margin-bottom: 0;">
         <div>{{ crossDecryptError }}</div>
       </div>
-    </div>
+    </section>
   </div>
 </template>

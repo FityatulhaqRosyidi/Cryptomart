@@ -46,17 +46,23 @@ async function handleCheckout() {
 </script>
 
 <template>
-  <div class="grid-2">
-    <div class="card">
-      <h2>Catalog & Encrypted Checkout (Transact)</h2>
+  <div class="grid-storefront">
+    <section class="card">
+      <div class="row-between" style="margin-bottom: 6px;">
+        <div>
+          <div class="section-eyebrow">E-Commerce Catalog</div>
+          <h2 style="margin-bottom: 0;">Catalog & Encrypted Checkout (Transact)</h2>
+        </div>
+        <span class="pill accent">Source: {{ store.state.catalogSource }}</span>
+      </div>
       <p class="card-subtitle">
         Quantity <code>q</code> and metadata vector <code>[prod_id, q, disc_id]</code> are
         encrypted client-side with CKKS before calling <code>POST /api/transact</code>.
       </p>
 
       <div class="form-group">
-        <label>Select Product (Catalog Source: {{ store.state.catalogSource }})</label>
-        <div style="display: grid; gap: 10px;">
+        <label>Select Product</label>
+        <div class="grid-products">
           <div
             v-for="prod in store.state.products"
             :key="prod.product_id"
@@ -64,23 +70,30 @@ async function handleCheckout() {
             :class="{ selected: prod.product_id === selectedProductId }"
             @click="selectedProductId = prod.product_id"
           >
-            <div class="row-between">
-              <div>
-                <strong>{{ prod.name }}</strong>
-                <span class="pill accent" style="margin-left: 8px;">
+            <div>
+              <div class="product-card-top">
+                <span class="product-category">{{ prod.category }}</span>
+                <span
+                  class="pill mono"
+                  :class="prod.product_id === selectedProductId ? 'accent' : ''"
+                >
                   {{ prod.product_id }} (#{{ prod.numeric_id }})
                 </span>
               </div>
-              <strong class="mono">{{ formatCurrency(prod.unit_price) }}</strong>
+              <div class="product-name">{{ prod.name }}</div>
+              <div class="muted small" style="margin-top: 4px;">
+                {{ prod.description }}
+              </div>
             </div>
-            <div class="muted small" style="margin-top: 4px;">
-              {{ prod.description }}
+            <div class="row-between" style="padding-top: 8px; border-top: 1px solid var(--line);">
+              <span class="small muted">Unit Price</span>
+              <span class="product-price mono">{{ formatCurrency(prod.unit_price) }}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2" style="gap: 14px;">
         <div class="form-group">
           <label for="tx-qty">Quantity (q)</label>
           <input
@@ -107,18 +120,20 @@ async function handleCheckout() {
         </div>
       </div>
 
-      <div
-        class="card"
-        style="background: var(--bg-input); padding: 14px; margin-bottom: 16px;"
-      >
-        <div class="row-gap" style="margin-bottom: 6px;">
-          <Calculator :size="16" />
-          <strong>Client-Side Reference Calculation (Validation Only)</strong>
+      <div class="summary-box">
+        <div class="row-between" style="margin-bottom: 6px;">
+          <div class="row-gap">
+            <Calculator :size="15" style="color: var(--blue);" />
+            <strong style="color: var(--navy); font-size: 0.86rem;">
+              Client-Side Reference Calculation (Validation Only)
+            </strong>
+          </div>
+          <span class="summary-total mono">{{ formatCurrency(referenceBill) }}</span>
         </div>
         <div class="small muted">
           Formula: <code>t = (p × q × (1 - d)) - k</code>
         </div>
-        <div class="mono small" style="margin-top: 6px;">
+        <div class="mono small" style="margin-top: 6px; color: var(--slate);">
           ({{ selectedProduct?.unit_price }} × {{ quantity }} × (1 -
           {{ selectedDiscount?.percentage_discount }})) - {{ selectedDiscount?.fixed_cut }} =
           <strong>{{ formatCurrency(referenceBill) }}</strong>
@@ -127,7 +142,7 @@ async function handleCheckout() {
       </div>
 
       <button
-        class="btn btn-primary"
+        class="btn btn-cta"
         style="width: 100%;"
         :disabled="store.state.busy || !store.activeAccount.value"
         @click="handleCheckout"
@@ -139,9 +154,10 @@ async function handleCheckout() {
             : 'Activate or Import an Account First'
         }}
       </button>
-    </div>
+    </section>
 
-    <div class="card">
+    <aside class="card card-sticky">
+      <div class="section-eyebrow">Homomorphic Receipt</div>
       <h2>Last Encrypted Transaction Output</h2>
       <p class="card-subtitle">
         Server evaluates two ciphertext×ciphertext multiplications (<code>relinearize</code> +
@@ -164,7 +180,7 @@ async function handleCheckout() {
 
       <div v-if="lastTxResult" style="display: grid; gap: 14px;">
         <div class="row-between">
-          <span class="muted small">Transaction ID</span>
+          <span class="muted small" style="font-weight: 700;">Transaction ID</span>
           <span class="pill accent mono">{{ lastTxResult.transaction_id }}</span>
         </div>
 
@@ -180,14 +196,14 @@ async function handleCheckout() {
           <div>
             <div class="cipher-box-label">Bill Ciphertext (Base64 Preview)</div>
             <div class="cipher-snippet">{{ lastTxResult.decBill.ciphertextPreview }}</div>
-            <div class="muted small" style="margin-top: 6px;">
+            <div class="muted small mono" style="margin-top: 6px;">
               {{ lastTxResult.decBill.ciphertextBinaryBytes }} B bin /
               {{ lastTxResult.decBill.ciphertextBase64Bytes }} B Base64
             </div>
           </div>
           <div>
             <div class="cipher-box-label">Decrypted Bill (Client sk)</div>
-            <div style="font-size: 1.25rem; font-weight: 700;">
+            <div class="mono" style="font-size: 1.25rem; font-weight: 800; color: var(--navy);">
               {{ lastTxResult.decBill.roundedDisplay }}
             </div>
             <div class="mono small muted">
@@ -206,7 +222,7 @@ async function handleCheckout() {
           <div>
             <div class="cipher-box-label">Updated Balance Ciphertext (Base64)</div>
             <div class="cipher-snippet">{{ lastTxResult.decBalance.ciphertextPreview }}</div>
-            <div class="muted small" style="margin-top: 6px;">
+            <div class="muted small mono" style="margin-top: 6px;">
               {{ lastTxResult.decBalance.ciphertextBinaryBytes }} B bin /
               {{ lastTxResult.decBalance.ciphertextBase64Bytes }} B Base64
             </div>
@@ -214,7 +230,8 @@ async function handleCheckout() {
           <div>
             <div class="cipher-box-label">Decrypted Balance (Client sk)</div>
             <div
-              style="font-size: 1.25rem; font-weight: 700;"
+              class="mono"
+              style="font-size: 1.25rem; font-weight: 800;"
               :style="{
                 color: lastTxResult.decBalance.rawValue < -0.0001 ? 'var(--danger)' : 'var(--success)',
               }"
@@ -228,10 +245,10 @@ async function handleCheckout() {
         </div>
       </div>
 
-      <div v-else class="muted small" style="padding: 24px 0; text-align: center;">
-        <ShieldCheck :size="32" style="opacity: 0.45; margin-bottom: 8px;" />
+      <div v-else class="empty-state">
+        <ShieldCheck :size="32" />
         <div>No checkout run in this session yet. Select a product and run a transaction.</div>
       </div>
-    </div>
+    </aside>
   </div>
 </template>

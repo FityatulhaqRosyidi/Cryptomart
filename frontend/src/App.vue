@@ -43,112 +43,136 @@ function applyApiUrl() {
 
 <template>
   <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-icon">
-          <Shield :size="20" />
+    <div class="site-header">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <Shield :size="20" />
+          </div>
+          <div>
+            <div class="brand-title-row">
+              <h1>Cryptomart</h1>
+              <span class="brand-tag">CKKS FHE</span>
+            </div>
+            <p>Client-side SEAL WASM Encryption • Secret Key Never Leaves Browser</p>
+          </div>
         </div>
-        <div>
-          <h1>Cryptomart — CKKS FHE Online Store</h1>
-          <p>Client-side SEAL WASM Encryption • Secret Key Never Leaves Browser</p>
-        </div>
-      </div>
 
-      <div class="topbar-controls">
-        <div class="row-gap">
-          <label class="small muted" for="active-account-select">Account:</label>
-          <select
-            id="active-account-select"
-            class="select"
-            style="width: auto; min-width: 140px; padding: 6px 10px;"
-            :value="store.state.activeUserId"
-            @change="handleAccountChange"
-          >
-            <option value="" disabled>-- None --</option>
-            <option
-              v-for="acct in store.accountList.value"
-              :key="acct.user_id"
-              :value="acct.user_id"
+        <div class="topbar-controls">
+          <div class="topbar-control-group">
+            <label class="topbar-control-label" for="active-account-select">Account</label>
+            <select
+              id="active-account-select"
+              class="topbar-select"
+              :value="store.state.activeUserId"
+              @change="handleAccountChange"
             >
-              {{ acct.user_id }} ({{ acct.profile_id === 'standard_8192' ? 'N=8192' : 'N=16384' }})
-            </option>
-          </select>
-        </div>
+              <option value="" disabled>-- None --</option>
+              <option
+                v-for="acct in store.accountList.value"
+                :key="acct.user_id"
+                :value="acct.user_id"
+              >
+                {{ acct.user_id }} ({{ acct.profile_id === 'standard_8192' ? 'N=8192' : 'N=16384' }})
+              </option>
+            </select>
+          </div>
 
-        <div class="row-gap">
-          <Server :size="15" class="muted" />
-          <input
-            v-model="apiBaseInput"
-            type="text"
-            class="input mono small"
-            style="width: 225px; padding: 6px 8px;"
-            @keyup.enter="applyApiUrl"
-          />
-          <button class="btn btn-secondary btn-sm" @click="applyApiUrl">
-            Set Backend API
+          <div class="topbar-control-group">
+            <Server :size="14" class="muted" style="margin-left: 4px;" />
+            <input
+              v-model="apiBaseInput"
+              type="text"
+              class="topbar-api-input mono"
+              aria-label="Backend API URL"
+              @keyup.enter="applyApiUrl"
+            />
+            <button class="btn btn-secondary btn-sm" @click="applyApiUrl">
+              Set Backend API
+            </button>
+          </div>
+
+          <div class="topbar-badges">
+            <span class="pill accent">Eval: Backend REST API</span>
+            <span class="pill success">sk: Local Only</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="nav-wrap">
+        <nav class="nav-tabs" aria-label="Primary navigation">
+          <button
+            class="nav-tab"
+            :class="{ active: activeTab === 'wallet' }"
+            @click="activeTab = 'wallet'"
+          >
+            <Wallet :size="15" />
+            <span>Wallet & Activate</span>
           </button>
-        </div>
+          <button
+            class="nav-tab"
+            :class="{ active: activeTab === 'store' }"
+            @click="activeTab = 'store'"
+          >
+            <ShoppingBag :size="15" />
+            <span>Storefront (Transact)</span>
+          </button>
+          <button
+            class="nav-tab"
+            :class="{ active: activeTab === 'history' }"
+            @click="activeTab = 'history'"
+          >
+            <History :size="15" />
+            <span>History (GetTransact)</span>
+            <span v-if="store.state.transactions.length > 0" class="nav-tab-badge">
+              {{ store.state.transactions.length }}
+            </span>
+          </button>
 
-        <span class="pill accent">Eval: Backend REST API</span>
-        <span class="pill success">sk: Local Only</span>
+          <span class="nav-divider" aria-hidden="true" />
+
+          <button
+            class="nav-tab"
+            :class="{ active: activeTab === 'vault' }"
+            @click="activeTab = 'vault'"
+          >
+            <KeyRound :size="15" />
+            <span>Key Vault (Export/Import)</span>
+          </button>
+          <button
+            class="nav-tab"
+            :class="{ active: activeTab === 'simd' }"
+            @click="activeTab = 'simd'"
+          >
+            <Layers :size="15" />
+            <span>SIMD Batch (Bonus)</span>
+          </button>
+          <button
+            class="nav-tab"
+            :class="{ active: activeTab === 'metrics' }"
+            @click="activeTab = 'metrics'"
+          >
+            <Activity :size="15" />
+            <span>Metrics & API Inspector</span>
+            <span v-if="store.state.apiLogs.length > 0" class="nav-tab-badge">
+              {{ store.state.apiLogs.length }}
+            </span>
+          </button>
+        </nav>
       </div>
-    </header>
-
-    <nav class="nav-tabs">
-      <button
-        class="nav-tab"
-        :class="{ active: activeTab === 'wallet' }"
-        @click="activeTab = 'wallet'"
-      >
-        <Wallet :size="16" /> Wallet & Activate
-      </button>
-      <button
-        class="nav-tab"
-        :class="{ active: activeTab === 'store' }"
-        @click="activeTab = 'store'"
-      >
-        <ShoppingBag :size="16" /> Storefront (Transact)
-      </button>
-      <button
-        class="nav-tab"
-        :class="{ active: activeTab === 'history' }"
-        @click="activeTab = 'history'"
-      >
-        <History :size="16" /> History (GetTransact)
-      </button>
-      <button
-        class="nav-tab"
-        :class="{ active: activeTab === 'vault' }"
-        @click="activeTab = 'vault'"
-      >
-        <KeyRound :size="16" /> Key Vault (Export/Import)
-      </button>
-      <button
-        class="nav-tab"
-        :class="{ active: activeTab === 'simd' }"
-        @click="activeTab = 'simd'"
-      >
-        <Layers :size="16" /> SIMD Batch (Bonus)
-      </button>
-      <button
-        class="nav-tab"
-        :class="{ active: activeTab === 'metrics' }"
-        @click="activeTab = 'metrics'"
-      >
-        <Activity :size="16" /> Metrics & API Inspector
-      </button>
-    </nav>
+    </div>
 
     <main class="main-container">
       <div
         v-if="store.state.statusBanner"
         class="banner"
         :class="store.state.statusBanner.type"
+        role="status"
       >
         <span>{{ store.state.statusBanner.message }}</span>
         <button
-          class="btn btn-sm"
-          style="background: transparent; color: inherit; padding: 2px 6px;"
+          class="banner-dismiss"
+          aria-label="Dismiss notification"
           @click="store.state.statusBanner = null"
         >
           <X :size="15" />

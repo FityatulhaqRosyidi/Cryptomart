@@ -43,7 +43,8 @@ async function handleRunBatch() {
 
 <template>
   <div class="grid-2">
-    <div class="card">
+    <section class="card">
+      <div class="section-eyebrow">Vectorized Checkout</div>
       <h2>Bonus: SIMD Batch Bill Evaluation</h2>
       <p class="card-subtitle">
         Packs <strong>{{ batchRows.length }}</strong> order quantities into a single CKKS ciphertext
@@ -51,13 +52,13 @@ async function handleRunBatch() {
         evaluates all bills in parallel via <code>POST /api/batch-transact</code>.
       </p>
 
-      <div style="display: grid; gap: 10px; margin-bottom: 14px;">
+      <div style="display: grid; gap: 8px; margin-bottom: 16px;">
         <div
           v-for="(row, idx) in batchRows"
           :key="idx"
-          style="display: grid; grid-template-columns: 36px 1fr 80px 1fr 34px; gap: 8px; align-items: center;"
+          class="batch-row"
         >
-          <span class="pill accent mono">#{{ idx }}</span>
+          <span class="pill accent mono" style="justify-content: center;">#{{ idx }}</span>
           <select v-model="row.product_id" class="select">
             <option v-for="p in store.state.products" :key="p.product_id" :value="p.product_id">
               {{ p.name }}
@@ -69,7 +70,11 @@ async function handleRunBatch() {
               {{ d.discount_code }}
             </option>
           </select>
-          <button class="btn btn-danger btn-sm" @click="removeRow(idx)">
+          <button
+            class="btn btn-danger btn-sm"
+            aria-label="Remove slot item"
+            @click="removeRow(idx)"
+          >
             <Trash2 :size="13" />
           </button>
         </div>
@@ -80,16 +85,18 @@ async function handleRunBatch() {
           <Plus :size="15" /> Add Slot Item
         </button>
         <button
-          class="btn btn-primary"
+          class="btn btn-cta"
+          style="flex: 1;"
           :disabled="store.state.busy || !store.activeAccount.value"
           @click="handleRunBatch"
         >
           <Play :size="15" /> Evaluate {{ batchRows.length }} Bills in 1 Ciphertext
         </button>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
+    <section class="card">
+      <div class="section-eyebrow">Parallel Slot Output</div>
       <h2>SIMD Batch Results & Slot Comparison</h2>
       <p class="card-subtitle">
         Compares each decoded CKKS slot against exact client reference calculation (no balance
@@ -97,25 +104,30 @@ async function handleRunBatch() {
       </p>
 
       <div v-if="batchResult" style="display: grid; gap: 14px;">
-        <div class="cipher-pair">
-          <div>
-            <div class="cipher-box-label">Single Result Ciphertext (Base64)</div>
-            <div class="cipher-snippet">{{ batchResult.bills_ct_preview }}</div>
+        <div class="kpi-grid">
+          <div class="kpi-tile">
+            <span>End-to-End</span>
+            <strong class="mono">{{ batchResult.endToEndMs.toFixed(2) }} ms</strong>
           </div>
-          <div>
-            <div class="cipher-box-label">Batch Timing & Size</div>
-            <div class="small">
-              End-to-End: <strong class="mono">{{ batchResult.endToEndMs.toFixed(2) }} ms</strong>
-            </div>
-            <div class="small">
-              Client Crypto: <strong class="mono">{{ batchResult.clientCryptoMs.toFixed(2) }} ms</strong>
-              <span v-if="batchResult.serverEvalMs !== undefined">
-                | Server Eval: <strong class="mono">{{ batchResult.serverEvalMs.toFixed(2) }} ms</strong>
-              </span>
-            </div>
-            <div class="small muted mono">
-              {{ batchResult.ciphertextBinaryBytes }} B bin / {{ batchResult.ciphertextBase64Bytes }} B Base64
-            </div>
+          <div class="kpi-tile">
+            <span>Client Crypto</span>
+            <strong class="mono">{{ batchResult.clientCryptoMs.toFixed(2) }} ms</strong>
+          </div>
+          <div v-if="batchResult.serverEvalMs !== undefined" class="kpi-tile">
+            <span>Server Eval</span>
+            <strong class="mono">{{ batchResult.serverEvalMs.toFixed(2) }} ms</strong>
+          </div>
+          <div class="kpi-tile">
+            <span>Ciphertext Size</span>
+            <strong class="mono">{{ batchResult.ciphertextBinaryBytes }} B</strong>
+          </div>
+        </div>
+
+        <div>
+          <div class="cipher-box-label">Single Result Ciphertext (Base64)</div>
+          <div class="cipher-snippet">{{ batchResult.bills_ct_preview }}</div>
+          <div class="small muted mono" style="margin-top: 4px;">
+            {{ batchResult.ciphertextBinaryBytes }} B bin / {{ batchResult.ciphertextBase64Bytes }} B Base64
           </div>
         </div>
 
@@ -132,14 +144,14 @@ async function handleRunBatch() {
             </thead>
             <tbody>
               <tr v-for="s in batchResult.slotResults" :key="s.slot">
-                <td class="mono">#{{ s.slot }}</td>
+                <td class="mono"><span class="pill accent">#{{ s.slot }}</span></td>
                 <td>
-                  <div><strong>{{ s.product_name }}</strong> × {{ s.quantity }}</div>
+                  <div><strong style="color: var(--navy);">{{ s.product_name }}</strong> × {{ s.quantity }}</div>
                   <div class="muted small mono">{{ s.discount_code }}</div>
                 </td>
                 <td class="mono">{{ formatCurrency(s.reference_bill) }}</td>
                 <td>
-                  <div class="mono"><strong>{{ formatCurrency(s.decrypted_bill) }}</strong></div>
+                  <div class="mono" style="color: var(--navy);"><strong>{{ formatCurrency(s.decrypted_bill) }}</strong></div>
                   <div class="mono small muted">{{ s.decrypted_bill.toFixed(8) }}</div>
                 </td>
                 <td class="mono small">{{ s.abs_error.toExponential(3) }}</td>
@@ -149,10 +161,10 @@ async function handleRunBatch() {
         </div>
       </div>
 
-      <div v-else class="muted small" style="padding: 28px 0; text-align: center;">
-        <Layers :size="30" style="opacity: 0.45; margin-bottom: 8px;" />
+      <div v-else class="empty-state">
+        <Layers :size="30" />
         <div>Click "Evaluate Bills in 1 Ciphertext" to test SIMD slot packing.</div>
       </div>
-    </div>
+    </section>
   </div>
 </template>
