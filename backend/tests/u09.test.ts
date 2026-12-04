@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it } from 'vitest'
+import { saveRecords, type ScenarioRecord } from './system/record'
 import { evaluateTransact } from '../src/evaluateTransact'
 import { loadEvaluatorContext } from '../src/evaluatorContext'
 import {
@@ -13,6 +14,16 @@ const PROFILE_IDS: CkksProfileId[] = [
   'standard_8192',
   'high_precision_16384',
 ]
+
+const RECORDS: ScenarioRecord[] = []
+
+afterAll(() => {
+  saveRecords(
+    'u09-kunci-evaluasi',
+    RECORDS,
+    `Evaluasi terisolasi dengan saldo 100000, p 12500, q 2, d 0,1, k 500. Batas galat absolut ${MONETARY_ERROR_TOLERANCE}.`
+  )
+})
 
 describe.each(PROFILE_IDS)(
   'U09 mismatched relinearization keys on %s',
@@ -105,6 +116,20 @@ describe.each(PROFILE_IDS)(
         `U09 ${profileId} Alice relinearization: ` +
         `bill error=${rightBillError}, balance error=${rightBalanceError}`
       )
+
+      RECORDS.push({
+        skenario: 'U09',
+        profil: profileId,
+        masukan: 'Ciphertext akun A dengan relinearization key akun B',
+        langkah: 'Evaluasi Transact, dekripsi dengan kunci A, bandingkan dengan kunci A yang benar',
+        diharapkan: 'Ditolak pustaka atau hasil tidak sesuai acuan',
+        aktual:
+          (wrongThrew
+            ? `Ditolak pustaka: ${wrongMessage}`
+            : `Tanpa galat, galat tagihan ${wrongBillError}, galat saldo ${wrongBalanceError}`) +
+          `. Dengan kunci yang benar, galat tagihan ${rightBillError}, galat saldo ${rightBalanceError}`,
+        status: 'Tercatat',
+      })
 
       expect(rightBillError).toBeLessThan(MONETARY_ERROR_TOLERANCE)
       expect(rightBalanceError).toBeLessThan(MONETARY_ERROR_TOLERANCE)

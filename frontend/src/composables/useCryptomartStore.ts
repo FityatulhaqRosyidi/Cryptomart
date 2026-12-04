@@ -27,23 +27,14 @@ import {
   generateClientAccountBundle,
   validateAndMeasureImportedBundle,
 } from '../services/ckksService'
-import { createApiClient } from '../services/apiClient'
+import { ApiError, createApiClient } from '../services/apiClient'
+import { clearAccounts, deleteAccount, loadAccounts, saveAccount } from '../services/accountStorage'
 
-const ACCOUNTS_STORAGE_KEY = 'cryptomart_client_accounts_v1'
 const SETTINGS_STORAGE_KEY = 'cryptomart_client_settings_v1'
 
 interface StoredSettings {
   apiBaseUrl: string
   activeUserId: string
-}
-
-function loadAccounts(): Record<string, ClientAccountBundle> {
-  try {
-    const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY)
-    return raw ? (JSON.parse(raw) as Record<string, ClientAccountBundle>) : {}
-  } catch {
-    return {}
-  }
 }
 
 function loadSettings(): StoredSettings {
@@ -68,7 +59,7 @@ function loadSettings(): StoredSettings {
 const initialSettings = loadSettings()
 
 const state = reactive({
-  accounts: loadAccounts(),
+  accounts: {} as Record<string, ClientAccountBundle>,
   activeUserId: initialSettings.activeUserId,
   apiBaseUrl: initialSettings.apiBaseUrl,
   products: [...DEFAULT_PRODUCTS] as ProductItem[],
@@ -82,8 +73,23 @@ const state = reactive({
   statusBanner: null as { type: 'success' | 'error' | 'warning' | 'info'; message: string } | null,
 })
 
-function persistAccounts() {
-  localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(state.accounts))
+let accountsReady: Promise<void> | null = null
+
+function loadStoredAccounts(): Promise<void> {
+  if (!accountsReady) {
+    accountsReady = loadAccounts()
+      .then((stored) => {
+        state.accounts = { ...stored, ...state.accounts }
+      })
+      .catch((err) => {
+        accountsReady = null
+        state.statusBanner = {
+          type: 'error',
+          message: `Could not read stored keys: ${(err as Error).message}`,
+        }
+      })
+  }
+  return accountsReady
 }
 
 function persistSettings() {
@@ -158,6 +164,7 @@ export function useCryptomartStore() {
     }
     state.busy = true
     try {
+      await loadStoredAccounts()
       const e2eStart = performance.now()
       const bundle = await generateClientAccountBundle(trimmedId, profileId)
       state.metrics.unshift({
@@ -170,14 +177,32 @@ export function useCryptomartStore() {
       })
 
       const encZero = await encryptScalar(bundle, 0.0)
-      const res = await apiClient.activate({
-        user_id: trimmedId,
-        ckks_profile: profileId,
-        params_b64: bundle.params_b64,
-        public_key_b64: bundle.public_key_b64,
-        relin_key_b64: bundle.relin_key_b64,
-        initial_balance_ct_b64: encZero.ciphertextBase64,
-      })
+
+      // Kunci disimpan sebelum server dipanggil supaya tidak ada akun yang aktif
+      // di server tetapi kuncinya hilang. Kunci akun lama tidak ditimpa di sini.
+      const isNewLocally = !state.accounts[trimmedId]
+      if (isNewLocally) await saveAccount(bundle)
+      const res = await apiClient
+        .activate({
+          user_id: trimmedId,
+          ckks_profile: profileId,
+          params_b64: bundle.params_b64,
+          public_key_b64: bundle.public_key_b64,
+          relin_key_b64: bundle.relin_key_b64,
+          initial_balance_ct_b64: encZero.ciphertextBase64,
+        })
+        .catch(async (err) => {
+          // Penolakan 4xx berarti kunci baru tidak dipakai. Pada gangguan lain
+          // server mungkin sudah menyimpan akun sehingga kuncinya dipertahankan.
+          if (isNewLocally) {
+            if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+              await deleteAccount(trimmedId)
+            } else {
+              state.accounts[trimmedId] = bundle
+            }
+          }
+          throw err
+        })
 
       const dec = await decryptScalar(bundle, res.balance_ct_b64)
       const e2eMs = performance.now() - e2eStart
@@ -188,11 +213,11 @@ export function useCryptomartStore() {
       bundle.last_decrypted_balance = dec.rawValue
       bundle.reference_balance = 0
 
+      await saveAccount(bundle)
       state.accounts[trimmedId] = bundle
       state.activeUserId = trimmedId
       state.latestBalanceResult = dec
       state.transactions = []
-      persistAccounts()
       persistSettings()
 
       state.metrics.unshift({
@@ -245,11 +270,12 @@ export function useCryptomartStore() {
         payload.publicKeyB64.trim(),
         payload.relinKeyB64.trim()
       )
+      await loadStoredAccounts()
+      await saveAccount(bundle)
       state.accounts[trimmedId] = bundle
       state.activeUserId = trimmedId
       state.latestBalanceResult = null
       state.transactions = []
-      persistAccounts()
       persistSettings()
       setStatus(
         'success',
@@ -262,7 +288,13 @@ export function useCryptomartStore() {
     }
   }
 
-  function removeLocalAccount(userId: string) {
+  async function removeLocalAccount(userId: string) {
+    try {
+      await deleteAccount(userId)
+    } catch (err) {
+      setStatus('error', (err as Error).message)
+      return
+    }
     delete state.accounts[userId]
     if (state.activeUserId === userId) {
       const remaining = Object.keys(state.accounts)
@@ -270,7 +302,6 @@ export function useCryptomartStore() {
       state.latestBalanceResult = null
       state.transactions = []
     }
-    persistAccounts()
     persistSettings()
   }
 
@@ -290,7 +321,7 @@ export function useCryptomartStore() {
       acct.last_balance_ct_b64 = res.balance_ct_b64
       acct.last_decrypted_balance = dec.rawValue
       state.latestBalanceResult = dec
-      persistAccounts()
+      await saveAccount(acct)
 
       const refVal = acct.reference_balance
       const err =
@@ -352,7 +383,7 @@ export function useCryptomartStore() {
       acct.last_balance_ct_b64 = res.balance_ct_b64
       acct.last_decrypted_balance = dec.rawValue
       state.latestBalanceResult = dec
-      persistAccounts()
+      await saveAccount(acct)
 
       const err = computeErrorMetrics(nextRef, dec.rawValue)
       state.metrics.unshift({
@@ -434,7 +465,7 @@ export function useCryptomartStore() {
       acct.last_balance_ct_b64 = res.balance_ct_b64
       acct.last_decrypted_balance = decBalance.rawValue
       state.latestBalanceResult = decBalance
-      persistAccounts()
+      await saveAccount(acct)
 
       const billErr = computeErrorMetrics(refBill, decBill.rawValue)
       state.metrics.unshift({
@@ -636,14 +667,14 @@ export function useCryptomartStore() {
     return decryptScalar(acct, ciphertextBase64.trim())
   }
 
-  function resetAllLocalData() {
+  async function resetAllLocalData() {
+    await clearAccounts()
     state.accounts = {}
     state.activeUserId = ''
     state.latestBalanceResult = null
     state.transactions = []
     state.metrics = []
     state.apiLogs = []
-    localStorage.removeItem(ACCOUNTS_STORAGE_KEY)
     setStatus('info', 'Cleared local client vault.')
   }
 
@@ -655,6 +686,7 @@ export function useCryptomartStore() {
     isNegativeBalance,
     setStatus,
     updateSettings,
+    loadStoredAccounts,
     refreshCatalog,
     createAndActivateAccount,
     importExistingAccount,

@@ -26,6 +26,7 @@ const activeTab = ref<TabId>('wallet')
 const apiBaseInput = ref(store.state.apiBaseUrl)
 
 onMounted(() => {
+  store.loadStoredAccounts()
   store.refreshCatalog()
 })
 

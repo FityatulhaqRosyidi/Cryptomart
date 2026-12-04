@@ -1,0 +1,20 @@
+{
+  "nodeVersion": "v22.23.1",
+  "warmupRuns": 5,
+  "results": [
+    {
+      "profile": "standard_8192",
+      "runs": 30,
+      "contextMedianMs": 350.42008050000004,
+      "loadPublicKeyMedianMs": 6.252369000000272,
+      "encryptMedianMs": 14.663926499999661
+    },
+    {
+      "profile": "high_precision_16384",
+      "runs": 30,
+      "contextMedianMs": 1011.2944220000027,
+      "loadPublicKeyMedianMs": 14.430904000000737,
+      "encryptMedianMs": 31.492866000000504
+    }
+  ]
+}

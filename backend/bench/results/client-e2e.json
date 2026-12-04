@@ -1,0 +1,2674 @@
+{
+  "metadata": {
+    "nodeVersion": "v22.23.1",
+    "platform": "linux",
+    "osRelease": "5.15.167.4-microsoft-standard-WSL2",
+    "cpuModel": "11th Gen Intel(R) Core(TM) i5-1155G7 @ 2.50GHz",
+    "cpuCount": 4,
+    "totalMemoryBytes": 4117151744,
+    "warmupRuns": 5,
+    "measuredRuns": 30,
+    "input": {
+      "topup": 100000,
+      "product": "CAKE-STRW",
+      "quantity": 2,
+      "discount": "REF10_500"
+    }
+  },
+  "summaries": [
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "runs": 30,
+      "medianMs": 417.9327935000001,
+      "p95Ms": 770.2460929999997
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "runs": 30,
+      "medianMs": 391.41274700000395,
+      "p95Ms": 412.9983259999972
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "runs": 30,
+      "medianMs": 377.8086509999994,
+      "p95Ms": 407.76295400000527
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "runs": 30,
+      "medianMs": 354.92181150000033,
+      "p95Ms": 383.82702099999733
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "runs": 30,
+      "medianMs": 364.29528000000573,
+      "p95Ms": 468.318855000005
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "runs": 30,
+      "medianMs": 1269.2914370000071,
+      "p95Ms": 3927.063989999995
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "runs": 30,
+      "medianMs": 2075.801868499999,
+      "p95Ms": 2334.7474619999994
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "runs": 30,
+      "medianMs": 1163.045398999995,
+      "p95Ms": 1487.325278000004
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "runs": 30,
+      "medianMs": 1100.0709105000133,
+      "p95Ms": 1282.7178599999752
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "runs": 30,
+      "medianMs": 1102.0917260000133,
+      "p95Ms": 1629.3649179999484
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "runs": 30,
+      "medianMs": 1020.1142974999966,
+      "p95Ms": 1200.636467000004
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "runs": 30,
+      "medianMs": 1015.380072000029,
+      "p95Ms": 1115.346332999994
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "runs": 30,
+      "medianMs": 3719.7142124999955,
+      "p95Ms": 6258.002075000026
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "runs": 30,
+      "medianMs": 6047.87226699997,
+      "p95Ms": 7019.153731000028
+    }
+  ],
+  "artifacts": {
+    "standard_8192": {
+      "paramsBinaryBytes": 85,
+      "paramsBase64Bytes": 116,
+      "secretKeyBinaryBytes": 234995,
+      "secretKeyBase64Bytes": 313328,
+      "publicKeyBinaryBytes": 470482,
+      "publicKeyBase64Bytes": 627312,
+      "relinKeyBinaryBytes": 1407439,
+      "relinKeyBase64Bytes": 1876588,
+      "freshCiphertextBinaryBytes": 334426,
+      "freshCiphertextBase64Bytes": 445904,
+      "balanceAfterTransactBinaryBytes": 131200,
+      "balanceAfterTransactBase64Bytes": 174936,
+      "billCiphertextBinaryBytes": 131200,
+      "billCiphertextBase64Bytes": 174936
+    },
+    "high_precision_16384": {
+      "paramsBinaryBytes": 86,
+      "paramsBase64Bytes": 116,
+      "secretKeyBinaryBytes": 592506,
+      "secretKeyBase64Bytes": 790008,
+      "publicKeyBinaryBytes": 1185014,
+      "publicKeyBase64Bytes": 1580020,
+      "relinKeyBinaryBytes": 4740660,
+      "relinKeyBase64Bytes": 6320880,
+      "freshCiphertextBinaryBytes": 922796,
+      "freshCiphertextBase64Bytes": 1230396,
+      "balanceAfterTransactBinaryBytes": 482493,
+      "balanceAfterTransactBase64Bytes": 643324,
+      "billCiphertextBinaryBytes": 482479,
+      "billCiphertextBase64Bytes": 643308
+    }
+  },
+  "raw": [
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 1,
+      "durationMs": 415.85761600000023
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 2,
+      "durationMs": 405.278601
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 3,
+      "durationMs": 429.8289050000003
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 4,
+      "durationMs": 415.83094900000015
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 5,
+      "durationMs": 410.7826269999996
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 6,
+      "durationMs": 412.21919999999955
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 7,
+      "durationMs": 413.6964619999999
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 8,
+      "durationMs": 414.20346900000004
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 9,
+      "durationMs": 416.6146370000006
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 10,
+      "durationMs": 419.25094999999965
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 11,
+      "durationMs": 410.47601699999905
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 12,
+      "durationMs": 413.63204700000097
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 13,
+      "durationMs": 411.21559100000013
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 14,
+      "durationMs": 405.88684000000103
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 15,
+      "durationMs": 413.3567719999992
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 16,
+      "durationMs": 428.1512760000005
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 17,
+      "durationMs": 408.49714099999983
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 18,
+      "durationMs": 410.26696599999923
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 19,
+      "durationMs": 432.7930350000006
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 20,
+      "durationMs": 722.6449000000011
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 21,
+      "durationMs": 770.2460929999997
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 22,
+      "durationMs": 584.0796530000007
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 23,
+      "durationMs": 508.0646909999996
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 24,
+      "durationMs": 458.29743400000007
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 25,
+      "durationMs": 481.1944480000002
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 26,
+      "durationMs": 440.73120599999856
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 27,
+      "durationMs": 448.6670370000011
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 28,
+      "durationMs": 433.92440199999874
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 29,
+      "durationMs": 526.7838169999995
+    },
+    {
+      "profile": "standard_8192",
+      "case": "keygen",
+      "repetition": 30,
+      "durationMs": 1069.4122309999984
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 1,
+      "durationMs": 412.9983259999972
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 2,
+      "durationMs": 396.9429280000004
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 3,
+      "durationMs": 393.2491340000015
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 4,
+      "durationMs": 399.0939079999989
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 5,
+      "durationMs": 384.9738419999994
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 6,
+      "durationMs": 391.21431700000176
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 7,
+      "durationMs": 388.2255440000008
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 8,
+      "durationMs": 371.7299619999976
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 9,
+      "durationMs": 376.5897509999995
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 10,
+      "durationMs": 372.8722139999991
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 11,
+      "durationMs": 372.5725990000028
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 12,
+      "durationMs": 372.9600840000021
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 13,
+      "durationMs": 394.5362069999974
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 14,
+      "durationMs": 406.9640150000014
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 15,
+      "durationMs": 383.7769929999995
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 16,
+      "durationMs": 380.3935199999978
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 17,
+      "durationMs": 391.3949390000016
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 18,
+      "durationMs": 410.3716779999995
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 19,
+      "durationMs": 392.27668300000005
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 20,
+      "durationMs": 398.8573329999999
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 21,
+      "durationMs": 374.4882160000052
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 22,
+      "durationMs": 403.51817799999844
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 23,
+      "durationMs": 405.2194820000004
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 24,
+      "durationMs": 387.9339110000001
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 25,
+      "durationMs": 385.6928709999993
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 26,
+      "durationMs": 391.4305550000063
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 27,
+      "durationMs": 421.0994740000024
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 28,
+      "durationMs": 384.9809979999991
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 29,
+      "durationMs": 404.17751800000406
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_scalar",
+      "repetition": 30,
+      "durationMs": 401.3138490000056
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 1,
+      "durationMs": 387.8823960000009
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 2,
+      "durationMs": 386.1282080000019
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 3,
+      "durationMs": 377.7423239999989
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 4,
+      "durationMs": 373.4360349999988
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 5,
+      "durationMs": 407.76295400000527
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 6,
+      "durationMs": 428.5255150000012
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 7,
+      "durationMs": 397.06516399999964
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 8,
+      "durationMs": 378.270491999996
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 9,
+      "durationMs": 376.2009130000006
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 10,
+      "durationMs": 394.17697000000044
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 11,
+      "durationMs": 373.77314399999887
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 12,
+      "durationMs": 377.3908599999995
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 13,
+      "durationMs": 377.8749779999998
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 14,
+      "durationMs": 387.62453200000164
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 15,
+      "durationMs": 375.96387700000196
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 16,
+      "durationMs": 396.38943099999597
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 17,
+      "durationMs": 383.0098519999956
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 18,
+      "durationMs": 395.0049429999999
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 19,
+      "durationMs": 388.98673099999723
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 20,
+      "durationMs": 386.756905000002
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 21,
+      "durationMs": 376.6293799999985
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 22,
+      "durationMs": 372.0681239999976
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 23,
+      "durationMs": 374.3575459999993
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 24,
+      "durationMs": 386.25977100000455
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 25,
+      "durationMs": 371.8257819999999
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 26,
+      "durationMs": 371.1197820000016
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 27,
+      "durationMs": 373.943514999999
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 28,
+      "durationMs": 374.8352190000005
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 29,
+      "durationMs": 372.25878999999986
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_encrypt_metadata",
+      "repetition": 30,
+      "durationMs": 373.9254440000004
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 1,
+      "durationMs": 357.77604599999904
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 2,
+      "durationMs": 355.2333310000031
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 3,
+      "durationMs": 360.337053999996
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 4,
+      "durationMs": 368.4244500000059
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 5,
+      "durationMs": 354.88379200000054
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 6,
+      "durationMs": 355.5021760000018
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 7,
+      "durationMs": 354.8196300000054
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 8,
+      "durationMs": 353.3263349999979
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 9,
+      "durationMs": 354.11840000000666
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 10,
+      "durationMs": 354.46816399999807
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 11,
+      "durationMs": 353.90492999999697
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 12,
+      "durationMs": 354.9598310000001
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 13,
+      "durationMs": 356.03170800000225
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 14,
+      "durationMs": 355.95964300000196
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 15,
+      "durationMs": 355.6997809999957
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 16,
+      "durationMs": 354.53124399999797
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 17,
+      "durationMs": 354.17674900000566
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 18,
+      "durationMs": 356.9140090000001
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 19,
+      "durationMs": 352.3564169999954
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 20,
+      "durationMs": 354.01982300000236
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 21,
+      "durationMs": 350.50232799999503
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 22,
+      "durationMs": 351.5516889999999
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 23,
+      "durationMs": 353.82024999999703
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 24,
+      "durationMs": 418.88451299999724
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 25,
+      "durationMs": 383.82702099999733
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 26,
+      "durationMs": 354.3407220000008
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 27,
+      "durationMs": 353.70686299999943
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 28,
+      "durationMs": 365.4905299999955
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 29,
+      "durationMs": 366.81432700000005
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 30,
+      "durationMs": 363.81659399999626
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 1,
+      "durationMs": 392.8078900000037
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 2,
+      "durationMs": 374.1858190000057
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 3,
+      "durationMs": 355.99580699999933
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 4,
+      "durationMs": 354.5646290000004
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 5,
+      "durationMs": 362.9976650000026
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 6,
+      "durationMs": 535.1069379999972
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 7,
+      "durationMs": 468.318855000005
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 8,
+      "durationMs": 426.6045589999994
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 9,
+      "durationMs": 384.87132399999246
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 10,
+      "durationMs": 451.2828379999992
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 11,
+      "durationMs": 374.437374000001
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 12,
+      "durationMs": 375.0884519999963
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 13,
+      "durationMs": 372.0030709999992
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 14,
+      "durationMs": 391.37325099999725
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 15,
+      "durationMs": 365.42337000000407
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 16,
+      "durationMs": 369.4680529999896
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 17,
+      "durationMs": 363.1671900000074
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 18,
+      "durationMs": 373.7461170000024
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 19,
+      "durationMs": 358.10754300000553
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 20,
+      "durationMs": 354.3485700000019
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 21,
+      "durationMs": 354.0445039999904
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 22,
+      "durationMs": 355.55201800000214
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 23,
+      "durationMs": 354.51860700000543
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 24,
+      "durationMs": 353.0807790000108
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 25,
+      "durationMs": 353.86369299999205
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 26,
+      "durationMs": 353.6540870000026
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 27,
+      "durationMs": 354.8882339999982
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 28,
+      "durationMs": 356.90668800000276
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 29,
+      "durationMs": 355.8676400000113
+    },
+    {
+      "profile": "standard_8192",
+      "case": "client_decrypt_bill",
+      "repetition": 30,
+      "durationMs": 367.33420399999886
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 1,
+      "durationMs": 1251.7343339999934
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 2,
+      "durationMs": 1179.0869620000012
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 3,
+      "durationMs": 1273.3745180000114
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 4,
+      "durationMs": 1238.8531809999986
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 5,
+      "durationMs": 1214.2108349999908
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 6,
+      "durationMs": 2662.8509210000047
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 7,
+      "durationMs": 3145.031050999998
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 8,
+      "durationMs": 5021.901492999998
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 9,
+      "durationMs": 3927.063989999995
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 10,
+      "durationMs": 1222.891610999999
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 11,
+      "durationMs": 1256.3275049999938
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 12,
+      "durationMs": 1328.5944299999974
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 13,
+      "durationMs": 1231.9565569999977
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 14,
+      "durationMs": 1217.610898999992
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 15,
+      "durationMs": 1595.0553990000044
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 16,
+      "durationMs": 1353.2128939999966
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 17,
+      "durationMs": 1425.2959380000102
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 18,
+      "durationMs": 1358.7904600000038
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 19,
+      "durationMs": 1621.2593340000021
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 20,
+      "durationMs": 1292.8996809999953
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 21,
+      "durationMs": 1250.5292000000045
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 22,
+      "durationMs": 1256.5501169999916
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 23,
+      "durationMs": 1517.8351200000034
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 24,
+      "durationMs": 1300.2819799999997
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 25,
+      "durationMs": 1230.365776999999
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 26,
+      "durationMs": 1293.5059110000002
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 27,
+      "durationMs": 1265.2083560000028
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 28,
+      "durationMs": 1253.7369089999993
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 29,
+      "durationMs": 1215.3080159999954
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_topup",
+      "repetition": 30,
+      "durationMs": 1214.0933369999984
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 1,
+      "durationMs": 2052.7250319999876
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 2,
+      "durationMs": 2334.7474619999994
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 3,
+      "durationMs": 2208.3658419999992
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 4,
+      "durationMs": 2029.2747059999965
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 5,
+      "durationMs": 2098.710450000013
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 6,
+      "durationMs": 2031.7982059999777
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 7,
+      "durationMs": 2030.759063000005
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 8,
+      "durationMs": 2052.8078579999856
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 9,
+      "durationMs": 2123.732952999999
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 10,
+      "durationMs": 2480.9127910000097
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 11,
+      "durationMs": 2132.631098999991
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 12,
+      "durationMs": 2088.628807000001
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 13,
+      "durationMs": 2186.7657639999816
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 14,
+      "durationMs": 2135.456158999994
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 15,
+      "durationMs": 2184.876729999989
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 16,
+      "durationMs": 2142.0664700000198
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 17,
+      "durationMs": 2043.5723379999981
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 18,
+      "durationMs": 2047.1867079999938
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 19,
+      "durationMs": 1989.5813909999852
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 20,
+      "durationMs": 1935.242492999998
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 21,
+      "durationMs": 2000.6039359999995
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 22,
+      "durationMs": 2021.6337399999902
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 23,
+      "durationMs": 2005.1890370000037
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 24,
+      "durationMs": 2203.346651
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 25,
+      "durationMs": 2152.989376999991
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 26,
+      "durationMs": 2062.9749299999967
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 27,
+      "durationMs": 2172.102244000009
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 28,
+      "durationMs": 2033.1047290000133
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 29,
+      "durationMs": 2090.737834999978
+    },
+    {
+      "profile": "standard_8192",
+      "case": "end_to_end_transact",
+      "repetition": 30,
+      "durationMs": 2013.770510000002
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 1,
+      "durationMs": 1338.9758750000037
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 2,
+      "durationMs": 1350.3784109999833
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 3,
+      "durationMs": 1388.0821759999963
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 4,
+      "durationMs": 2137.3516200000013
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 5,
+      "durationMs": 1487.325278000004
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 6,
+      "durationMs": 1414.950588000007
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 7,
+      "durationMs": 1183.432754999987
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 8,
+      "durationMs": 1151.8214520000038
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 9,
+      "durationMs": 1240.3835799999943
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 10,
+      "durationMs": 1196.9942420000152
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 11,
+      "durationMs": 1179.1025889999873
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 12,
+      "durationMs": 1134.7610640000203
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 13,
+      "durationMs": 1137.5656589999853
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 14,
+      "durationMs": 1159.4143770000082
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 15,
+      "durationMs": 1132.7043209999974
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 16,
+      "durationMs": 1166.676420999982
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 17,
+      "durationMs": 1264.6432459999924
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 18,
+      "durationMs": 1255.816582999978
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 19,
+      "durationMs": 897.8180939999875
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 20,
+      "durationMs": 1144.4412369999918
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 21,
+      "durationMs": 1168.0808469999756
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 22,
+      "durationMs": 1175.9951130000118
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 23,
+      "durationMs": 1149.646328999981
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 24,
+      "durationMs": 1113.4620650000288
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 25,
+      "durationMs": 1135.965406000003
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 26,
+      "durationMs": 1119.9162960000103
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 27,
+      "durationMs": 1117.7551649999805
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 28,
+      "durationMs": 1105.7646109999914
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 29,
+      "durationMs": 1102.2688709999784
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "keygen",
+      "repetition": 30,
+      "durationMs": 1091.230688999989
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 1,
+      "durationMs": 1096.0391100000124
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 2,
+      "durationMs": 1104.6164540000027
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 3,
+      "durationMs": 1055.041613999987
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 4,
+      "durationMs": 1104.7330099999672
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 5,
+      "durationMs": 1131.3873889999813
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 6,
+      "durationMs": 1038.016564999998
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 7,
+      "durationMs": 1059.9283639999921
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 8,
+      "durationMs": 1072.5350040000048
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 9,
+      "durationMs": 1103.5173880000366
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 10,
+      "durationMs": 1059.6717240000144
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 11,
+      "durationMs": 1051.378367999976
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 12,
+      "durationMs": 1079.342199000006
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 13,
+      "durationMs": 1053.3268749999697
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 14,
+      "durationMs": 1122.6845949999988
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 15,
+      "durationMs": 1025.2305519999936
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 16,
+      "durationMs": 1189.1053410000168
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 17,
+      "durationMs": 1063.9454369999585
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 18,
+      "durationMs": 1037.1929990000208
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 19,
+      "durationMs": 1049.7572430000291
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 20,
+      "durationMs": 1124.5828220000258
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 21,
+      "durationMs": 1062.3061469999957
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 22,
+      "durationMs": 1235.955622999987
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 23,
+      "durationMs": 1307.9691560000065
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 24,
+      "durationMs": 1282.7178599999752
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 25,
+      "durationMs": 1128.9714439999661
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 26,
+      "durationMs": 1096.62443299999
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 27,
+      "durationMs": 1136.71120900003
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 28,
+      "durationMs": 1124.176700000011
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 29,
+      "durationMs": 1119.8805270000012
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_scalar",
+      "repetition": 30,
+      "durationMs": 1117.5847649999778
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 1,
+      "durationMs": 1045.0605740000028
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 2,
+      "durationMs": 1158.700205000001
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 3,
+      "durationMs": 1041.0927310000407
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 4,
+      "durationMs": 1042.7374899999704
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 5,
+      "durationMs": 1034.544991999981
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 6,
+      "durationMs": 1028.2957840000163
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 7,
+      "durationMs": 1030.395571000001
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 8,
+      "durationMs": 1022.3603960000328
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 9,
+      "durationMs": 1038.2042960000108
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 10,
+      "durationMs": 1143.5249900000053
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 11,
+      "durationMs": 1058.3615959999734
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 12,
+      "durationMs": 1056.117315999989
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 13,
+      "durationMs": 1038.253406999982
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 14,
+      "durationMs": 1093.199740000011
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 15,
+      "durationMs": 1155.2092140000314
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 16,
+      "durationMs": 1069.5927789999987
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 17,
+      "durationMs": 1046.687001000042
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 18,
+      "durationMs": 1064.7557910000323
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 19,
+      "durationMs": 1110.9837120000157
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 20,
+      "durationMs": 1115.3326979999547
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 21,
+      "durationMs": 1629.3649179999484
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 22,
+      "durationMs": 1578.9000690000248
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 23,
+      "durationMs": 1340.778885000036
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 24,
+      "durationMs": 1243.1486150000128
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 25,
+      "durationMs": 1169.8864319999702
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 26,
+      "durationMs": 1165.1304029999883
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 27,
+      "durationMs": 1227.6380720000016
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 28,
+      "durationMs": 1262.5030480000423
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 29,
+      "durationMs": 1232.0007079999777
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_encrypt_metadata",
+      "repetition": 30,
+      "durationMs": 1655.1878009999637
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 1,
+      "durationMs": 1017.8074759999872
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 2,
+      "durationMs": 1014.1880649999948
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 3,
+      "durationMs": 1017.7464540000074
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 4,
+      "durationMs": 1005.3768750000163
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 5,
+      "durationMs": 1010.052033999993
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 6,
+      "durationMs": 1031.3657010000315
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 7,
+      "durationMs": 1016.284226000018
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 8,
+      "durationMs": 1029.6377630000352
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 9,
+      "durationMs": 1005.8107160000363
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 10,
+      "durationMs": 1005.4602760000271
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 11,
+      "durationMs": 1016.4755940000177
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 12,
+      "durationMs": 1016.2998750000261
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 13,
+      "durationMs": 1000.7527939999709
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 14,
+      "durationMs": 1069.6820559999906
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 15,
+      "durationMs": 1084.5340169999981
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 16,
+      "durationMs": 1105.451046000002
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 17,
+      "durationMs": 1076.2851260000025
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 18,
+      "durationMs": 1078.4470899999724
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 19,
+      "durationMs": 1057.382137000037
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 20,
+      "durationMs": 1022.421119000006
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 21,
+      "durationMs": 1220.156959999993
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 22,
+      "durationMs": 1111.0305850000004
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 23,
+      "durationMs": 1064.4521400000085
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 24,
+      "durationMs": 1200.636467000004
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 25,
+      "durationMs": 1169.7249960000045
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 26,
+      "durationMs": 1113.99337500002
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 27,
+      "durationMs": 1014.4770780000254
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 28,
+      "durationMs": 1007.4328959999839
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 29,
+      "durationMs": 1010.5170810000272
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_balance_after_transact",
+      "repetition": 30,
+      "durationMs": 1006.8088749999879
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 1,
+      "durationMs": 1004.5178409999935
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 2,
+      "durationMs": 1017.4885970000178
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 3,
+      "durationMs": 1021.0545139999595
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 4,
+      "durationMs": 1024.1085569999996
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 5,
+      "durationMs": 1018.7663729999913
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 6,
+      "durationMs": 1012.9765710000065
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 7,
+      "durationMs": 1019.4048509999993
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 8,
+      "durationMs": 1018.8570779999718
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 9,
+      "durationMs": 1054.275747000007
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 10,
+      "durationMs": 1115.346332999994
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 11,
+      "durationMs": 1094.349125000008
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 12,
+      "durationMs": 1076.9398880000226
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 13,
+      "durationMs": 1073.4680729999673
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 14,
+      "durationMs": 1030.641644999967
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 15,
+      "durationMs": 1043.0908390000113
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 16,
+      "durationMs": 1047.111088000005
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 17,
+      "durationMs": 1001.249290000007
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 18,
+      "durationMs": 999.9966410000343
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 19,
+      "durationMs": 997.7919260000344
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 20,
+      "durationMs": 997.0602649999782
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 21,
+      "durationMs": 998.7462750000414
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 22,
+      "durationMs": 999.2645860000048
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 23,
+      "durationMs": 997.4294809999992
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 24,
+      "durationMs": 1002.393544999999
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 25,
+      "durationMs": 1284.9701130000176
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 26,
+      "durationMs": 1013.2715470000403
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 27,
+      "durationMs": 998.036426000006
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 28,
+      "durationMs": 999.8904229999753
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 29,
+      "durationMs": 996.2365690000006
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "client_decrypt_bill",
+      "repetition": 30,
+      "durationMs": 1007.1970789999468
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 1,
+      "durationMs": 3355.727276999969
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 2,
+      "durationMs": 3285.655739000009
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 3,
+      "durationMs": 3496.595379000006
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 4,
+      "durationMs": 3717.681226000015
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 5,
+      "durationMs": 3784.3834999999963
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 6,
+      "durationMs": 3798.6646090000286
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 7,
+      "durationMs": 5700.010960999993
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 8,
+      "durationMs": 5382.60689299996
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 9,
+      "durationMs": 6258.002075000026
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 10,
+      "durationMs": 3942.831843999971
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 11,
+      "durationMs": 4569.320001999964
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 12,
+      "durationMs": 4411.91103399999
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 13,
+      "durationMs": 4001.9321990000317
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 14,
+      "durationMs": 4125.23186499998
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 15,
+      "durationMs": 13117.443228000018
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 16,
+      "durationMs": 4864.002844000002
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 17,
+      "durationMs": 4271.47846199997
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 18,
+      "durationMs": 4211.224118000013
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 19,
+      "durationMs": 3432.909735000052
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 20,
+      "durationMs": 3544.1685440000147
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 21,
+      "durationMs": 3573.236243000021
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 22,
+      "durationMs": 3405.1062770000426
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 23,
+      "durationMs": 3194.109751000069
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 24,
+      "durationMs": 3216.975776000065
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 25,
+      "durationMs": 3472.198698000051
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 26,
+      "durationMs": 3227.038071000017
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 27,
+      "durationMs": 3598.967958000023
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 28,
+      "durationMs": 3379.817095999955
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 29,
+      "durationMs": 3721.747198999976
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_topup",
+      "repetition": 30,
+      "durationMs": 3583.5147540000034
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 1,
+      "durationMs": 6261.3693600000115
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 2,
+      "durationMs": 6188.688523999997
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 3,
+      "durationMs": 6088.773279999965
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 4,
+      "durationMs": 5541.357268000022
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 5,
+      "durationMs": 6031.474707999965
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 6,
+      "durationMs": 6303.2759389999555
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 7,
+      "durationMs": 5570.653738000081
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 8,
+      "durationMs": 5395.8182899999665
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 9,
+      "durationMs": 5445.342644999968
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 10,
+      "durationMs": 5576.046578000067
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 11,
+      "durationMs": 5657.998581000022
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 12,
+      "durationMs": 5847.041613999987
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 13,
+      "durationMs": 5443.550740999985
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 14,
+      "durationMs": 6064.269825999974
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 15,
+      "durationMs": 6078.465848000022
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 16,
+      "durationMs": 6137.6525220000185
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 17,
+      "durationMs": 7019.153731000028
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 18,
+      "durationMs": 7001.782650999958
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 19,
+      "durationMs": 6128.550771999988
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 20,
+      "durationMs": 6602.7871110000415
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 21,
+      "durationMs": 6622.040176000097
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 22,
+      "durationMs": 8192.224984999979
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 23,
+      "durationMs": 6493.873431999935
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 24,
+      "durationMs": 5531.863696999964
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 25,
+      "durationMs": 5496.011243999936
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 26,
+      "durationMs": 5425.3906449999195
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 27,
+      "durationMs": 5896.688383999979
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 28,
+      "durationMs": 5803.278536000056
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 29,
+      "durationMs": 5431.378188000061
+    },
+    {
+      "profile": "high_precision_16384",
+      "case": "end_to_end_transact",
+      "repetition": 30,
+      "durationMs": 6319.011057999916
+    }
+  ]
+}

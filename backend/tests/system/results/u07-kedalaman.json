@@ -1,0 +1,84 @@
+{
+  "lingkungan": {
+    "waktu": "2026-12-03T11:38:28.023Z",
+    "sistem": "Linux 5.15.167.4-microsoft-standard-WSL2",
+    "prosesor": "11th Gen Intel(R) Core(TM) i5-1155G7 @ 2.50GHz",
+    "node": "v22.23.1",
+    "node_seal": "5.1.7"
+  },
+  "catatan": "Perkalian beruntun pada evaluator tanpa bootstrapping, nilai awal 1,5 dikalikan 1,1 tiap tahap. Batas galat absolut 0.05.",
+  "hasil": [
+    {
+      "skenario": "U07",
+      "profil": "standard_8192",
+      "masukan": "Perkalian ke-1",
+      "langkah": "Multiply, relinearize, rescale",
+      "diharapkan": "Level dan skala tercatat, penolakan pustaka atau galat melampaui batas saat kapasitas habis",
+      "aktual": "level 1, log2 skala 40.000000, nilai 1.6500002205917756, galat 2.21e-7",
+      "status": "Tercatat"
+    },
+    {
+      "skenario": "U07",
+      "profil": "standard_8192",
+      "masukan": "Perkalian ke-2",
+      "langkah": "Multiply, relinearize, rescale",
+      "diharapkan": "Level dan skala tercatat, penolakan pustaka atau galat melampaui batas saat kapasitas habis",
+      "aktual": "level 0, log2 skala 40.000000, nilai 1.8150014578848312, galat 1.46e-6",
+      "status": "Tercatat"
+    },
+    {
+      "skenario": "U07",
+      "profil": "standard_8192",
+      "masukan": "Perkalian ke-3",
+      "langkah": "Multiply, relinearize, rescale",
+      "diharapkan": "Level dan skala tercatat, penolakan pustaka atau galat melampaui batas saat kapasitas habis",
+      "aktual": "level 0, log2 skala 100.000000, ditolak pustaka: scale out of bounds",
+      "status": "Tercatat"
+    },
+    {
+      "skenario": "U07",
+      "profil": "standard_8192",
+      "masukan": "Perkalian ke-4",
+      "langkah": "Multiply, relinearize, rescale",
+      "diharapkan": "Level dan skala tercatat, penolakan pustaka atau galat melampaui batas saat kapasitas habis",
+      "aktual": "level 0, log2 skala 160.000000, ditolak pustaka: scale out of bounds",
+      "status": "Tercatat"
+    },
+    {
+      "skenario": "U07",
+      "profil": "high_precision_16384",
+      "masukan": "Perkalian ke-1",
+      "langkah": "Multiply, relinearize, rescale",
+      "diharapkan": "Level dan skala tercatat, penolakan pustaka atau galat melampaui batas saat kapasitas habis",
+      "aktual": "level 2, log2 skala 45.000000, nilai 1.6500000442771294, galat 4.43e-8",
+      "status": "Tercatat"
+    },
+    {
+      "skenario": "U07",
+      "profil": "high_precision_16384",
+      "masukan": "Perkalian ke-2",
+      "langkah": "Multiply, relinearize, rescale",
+      "diharapkan": "Level dan skala tercatat, penolakan pustaka atau galat melampaui batas saat kapasitas habis",
+      "aktual": "level 1, log2 skala 45.000000, nilai 1.8150001079519866, galat 1.08e-7",
+      "status": "Tercatat"
+    },
+    {
+      "skenario": "U07",
+      "profil": "high_precision_16384",
+      "masukan": "Perkalian ke-3",
+      "langkah": "Multiply, relinearize, rescale",
+      "diharapkan": "Level dan skala tercatat, penolakan pustaka atau galat melampaui batas saat kapasitas habis",
+      "aktual": "level 0, log2 skala 45.000000, nilai 1.996500217607191, galat 2.18e-7",
+      "status": "Tercatat"
+    },
+    {
+      "skenario": "U07",
+      "profil": "high_precision_16384",
+      "masukan": "Perkalian ke-4",
+      "langkah": "Multiply, relinearize, rescale",
+      "diharapkan": "Level dan skala tercatat, penolakan pustaka atau galat melampaui batas saat kapasitas habis",
+      "aktual": "level 0, log2 skala 105.000000, ditolak pustaka: scale out of bounds",
+      "status": "Tercatat"
+    }
+  ]
+}

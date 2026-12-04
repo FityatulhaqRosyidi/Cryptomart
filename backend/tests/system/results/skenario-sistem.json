@@ -1,0 +1,408 @@
+{
+  "lingkungan": {
+    "waktu": "2026-12-03T11:33:58.724Z",
+    "sistem": "Linux 5.15.167.4-microsoft-standard-WSL2",
+    "prosesor": "11th Gen Intel(R) Core(TM) i5-1155G7 @ 2.50GHz",
+    "node": "v22.23.1",
+    "node_seal": "5.1.7"
+  },
+  "catatan": "Skenario dijalankan terhadap server asli lewat HTTP dengan basis data sementara. Batas galat absolut 0.01 ditetapkan sebelum pengujian. Nilai hasil dekripsi dicatat tanpa pembulatan.",
+  "hasil": [
+    {
+      "skenario": "U01",
+      "profil": "standard_8192",
+      "masukan": "Akun baru, ciphertext nol",
+      "langkah": "Activate lalu CheckBalance",
+      "diharapkan": "Saldo hasil dekripsi mendekati 0",
+      "aktual": "Saldo 1.4531451785947754e-9 (acuan 0, galat absolut 1.45e-9, galat relatif tidak terdefinisi)",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U01",
+      "profil": "high_precision_16384",
+      "masukan": "Akun baru, ciphertext nol",
+      "langkah": "Activate lalu CheckBalance",
+      "diharapkan": "Saldo hasil dekripsi mendekati 0",
+      "aktual": "Saldo -8.451150138862136e-12 (acuan 0, galat absolut 8.45e-12, galat relatif tidak terdefinisi)",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U02",
+      "profil": "standard_8192",
+      "masukan": "Top up 100000, beli CAKE-STRW 2 dengan REF10_500",
+      "langkah": "Ekspor kunci ke berkas, matikan dan jalankan ulang server, muat ulang modul klien, impor berkas, CheckBalance dan GetTransact. Penutupan browser tidak dicakup",
+      "diharapkan": "Saldo dan riwayat tetap terdekripsi tanpa pembangkitan kunci baru",
+      "aktual": "Server dijalankan ulang (PID 268992 menjadi 269070). Kunci rahasia sama: ya. Saldo 77999.99997923375 (acuan 78000, galat absolut 2.08e-5, galat relatif 2.66e-10). Riwayat 1 transaksi, tagihan 22000.00002076674 (acuan 22000, galat absolut 2.08e-5, galat relatif 9.44e-10)",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U02",
+      "profil": "high_precision_16384",
+      "masukan": "Top up 100000, beli CAKE-STRW 2 dengan REF10_500",
+      "langkah": "Ekspor kunci ke berkas, matikan dan jalankan ulang server, muat ulang modul klien, impor berkas, CheckBalance dan GetTransact. Penutupan browser tidak dicakup",
+      "diharapkan": "Saldo dan riwayat tetap terdekripsi tanpa pembangkitan kunci baru",
+      "aktual": "Server dijalankan ulang (PID 269070 menjadi 271965). Kunci rahasia sama: ya. Saldo 78000.00000082765 (acuan 78000, galat absolut 8.28e-7, galat relatif 1.06e-11). Riwayat 1 transaksi, tagihan 21999.999999172534 (acuan 22000, galat absolut 8.27e-7, galat relatif 3.76e-11)",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U03",
+      "profil": "standard_8192",
+      "masukan": "Dua akun. Akun A: top up 100000, beli CAKE-STRW 2 REF10_500. Akun B: top up 50000, beli TEA-EARL 1 NONE",
+      "langkah": "Transaksi tiap akun, GetTransact keduanya, lalu dekripsi saldo A dengan kunci B",
+      "diharapkan": "Riwayat terpisah dan kunci B tidak memulihkan saldo A",
+      "aktual": "Riwayat terpisah: ya. Saldo A 77999.9999849406 (acuan 78000, galat absolut 1.51e-5, galat relatif 1.93e-10). Saldo B 34999.999981745765 (acuan 35000, galat absolut 1.83e-5, galat relatif 5.22e-10). Kunci B pada saldo A menghasilkan angka 23358865.3482196 tanpa galat",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U03",
+      "profil": "high_precision_16384",
+      "masukan": "Dua akun. Akun A: top up 100000, beli CAKE-STRW 2 REF10_500. Akun B: top up 50000, beli TEA-EARL 1 NONE",
+      "langkah": "Transaksi tiap akun, GetTransact keduanya, lalu dekripsi saldo A dengan kunci B",
+      "diharapkan": "Riwayat terpisah dan kunci B tidak memulihkan saldo A",
+      "aktual": "Riwayat terpisah: ya. Saldo A 77999.99999792059 (acuan 78000, galat absolut 2.08e-6, galat relatif 2.67e-11). Saldo B 34999.99999990649 (acuan 35000, galat absolut 9.35e-8, galat relatif 2.67e-12). Kunci B pada saldo A menghasilkan angka 48964213060395490000 tanpa galat",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U04",
+      "profil": "standard_8192",
+      "masukan": "Nominal 50000, 25000, 12345.67, 0.25, 999999.99",
+      "langkah": "Topup berurutan, dekripsi saldo tiap langkah",
+      "diharapkan": "Saldo sama dengan penjumlahan acuan",
+      "aktual": "+50000: 49999.99999999983 (acuan 49999.99999999999, galat absolut 1.60e-10, galat relatif 3.20e-15); +25000: 74999.9999999998 (acuan 75000, galat absolut 2.04e-10, galat relatif 2.72e-15); +12345.67: 87345.66999999984 (acuan 87345.67000000001, galat absolut 1.75e-10, galat relatif 2.00e-15); +0.25: 87345.9199999999 (acuan 87345.92000000001, galat absolut 1.16e-10, galat relatif 1.33e-15); +999999.99: 1087345.9100000001 (acuan 1087345.91, galat absolut 2.33e-10, galat relatif 2.14e-16)",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U04",
+      "profil": "high_precision_16384",
+      "masukan": "Nominal 50000, 25000, 12345.67, 0.25, 999999.99",
+      "langkah": "Topup berurutan, dekripsi saldo tiap langkah",
+      "diharapkan": "Saldo sama dengan penjumlahan acuan",
+      "aktual": "+50000: 49999.999999999854 (acuan 49999.99999999999, galat absolut 1.38e-10, galat relatif 2.76e-15); +25000: 74999.9999999998 (acuan 75000, galat absolut 2.04e-10, galat relatif 2.72e-15); +12345.67: 87345.66999999969 (acuan 87345.67000000001, galat absolut 3.20e-10, galat relatif 3.67e-15); +0.25: 87345.91999999966 (acuan 87345.92000000001, galat absolut 3.49e-10, galat relatif 4.00e-15); +999999.99: 1087345.9099999997 (acuan 1087345.91, galat absolut 2.33e-10, galat relatif 2.14e-16)",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U05",
+      "profil": "standard_8192",
+      "masukan": "Top up 500000, lalu CAKE-STRW 2 REF10_500, CAKE-MTC 1 PERCENT15, COFF-ESP 2 FLAT2500, TEA-EARL 3 VIP20_1000, CAKE-CHOC 1 NONE",
+      "langkah": "Transact tiap baris, periksa tagihan dan saldo, lalu GetTransact",
+      "diharapkan": "Tagihan, saldo, dan seluruh riwayat sesuai acuan",
+      "aktual": "CAKE-STRW REF10_500: tagihan 21999.99996372317 (acuan 22000, galat absolut 3.63e-5, galat relatif 1.65e-9), saldo 478000.00003627664 (acuan 478000, galat absolut 3.63e-5, galat relatif 7.59e-11); CAKE-MTC PERCENT15: tagihan 27625.42496803777 (acuan 27625.425, galat absolut 3.20e-5, galat relatif 1.16e-9), saldo 450374.5750682389 (acuan 450374.575, galat absolut 6.82e-5, galat relatif 1.52e-10); COFF-ESP FLAT2500: tagihan 35000.50007975903 (acuan 35000.5, galat absolut 7.98e-5, galat relatif 2.28e-9), saldo 415374.0749884799 (acuan 415374.075, galat absolut 1.15e-5, galat relatif 2.77e-11); TEA-EARL VIP20_1000: tagihan 35000.000042688014 (acuan 35000, galat absolut 4.27e-5, galat relatif 1.22e-9), saldo 380374.07494579186 (acuan 380374.075, galat absolut 5.42e-5, galat relatif 1.43e-10); CAKE-CHOC NONE: tagihan 24999.99992699809 (acuan 24999.999999999996, galat absolut 7.30e-5, galat relatif 2.92e-9), saldo 355374.0750187938 (acuan 355374.075, galat absolut 1.88e-5, galat relatif 5.29e-11); Riwayat: 5 dari 5 entri sesuai urutan, metadata, dan tagihan",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U05",
+      "profil": "high_precision_16384",
+      "masukan": "Top up 500000, lalu CAKE-STRW 2 REF10_500, CAKE-MTC 1 PERCENT15, COFF-ESP 2 FLAT2500, TEA-EARL 3 VIP20_1000, CAKE-CHOC 1 NONE",
+      "langkah": "Transact tiap baris, periksa tagihan dan saldo, lalu GetTransact",
+      "diharapkan": "Tagihan, saldo, dan seluruh riwayat sesuai acuan",
+      "aktual": "CAKE-STRW REF10_500: tagihan 22000.000000193817 (acuan 22000, galat absolut 1.94e-7, galat relatif 8.81e-12), saldo 477999.99999980617 (acuan 478000, galat absolut 1.94e-7, galat relatif 4.06e-13); CAKE-MTC PERCENT15: tagihan 27625.42499804061 (acuan 27625.425, galat absolut 1.96e-6, galat relatif 7.09e-11), saldo 450374.5750017656 (acuan 450374.575, galat absolut 1.77e-6, galat relatif 3.92e-12); COFF-ESP FLAT2500: tagihan 35000.499999997206 (acuan 35000.5, galat absolut 2.79e-9, galat relatif 7.98e-14), saldo 415374.0750017684 (acuan 415374.075, galat absolut 1.77e-6, galat relatif 4.26e-12); TEA-EARL VIP20_1000: tagihan 35000.00000018037 (acuan 35000, galat absolut 1.80e-7, galat relatif 5.15e-12), saldo 380374.0750015881 (acuan 380374.075, galat absolut 1.59e-6, galat relatif 4.18e-12); CAKE-CHOC NONE: tagihan 25000.00000077824 (acuan 24999.999999999996, galat absolut 7.78e-7, galat relatif 3.11e-11), saldo 355374.07500080985 (acuan 355374.075, galat absolut 8.10e-7, galat relatif 2.28e-12); Riwayat: 5 dari 5 entri sesuai urutan, metadata, dan tagihan",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U06",
+      "profil": "standard_8192",
+      "masukan": "Saldo 10000, beli CAKE-CHOC 1 NONE (tagihan 25000)",
+      "langkah": "Transact lalu CheckBalance",
+      "diharapkan": "Server tetap mengurangi saldo dan klien membaca saldo negatif",
+      "aktual": "Transaksi diterima, saldo -14999.999926480346 (acuan -15000, galat absolut 7.35e-5, galat relatif 4.90e-9)",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U06",
+      "profil": "high_precision_16384",
+      "masukan": "Saldo 10000, beli CAKE-CHOC 1 NONE (tagihan 25000)",
+      "langkah": "Transact lalu CheckBalance",
+      "diharapkan": "Server tetap mengurangi saldo dan klien membaca saldo negatif",
+      "aktual": "Transaksi diterima, saldo -14999.999998747708 (acuan -15000, galat absolut 1.25e-6, galat relatif 8.35e-11)",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "standard_8192",
+      "masukan": "JSON terpotong",
+      "langkah": "POST /topup, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Body is not valid JSON but content-type is set to 'application/json'\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "standard_8192",
+      "masukan": "Tipe data salah",
+      "langkah": "POST /topup, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"user_id: Invalid input: expected string, received number\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "standard_8192",
+      "masukan": "Field wajib hilang",
+      "langkah": "POST /topup, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"amount_ct_b64: Invalid input: expected string, received undefined\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "standard_8192",
+      "masukan": "Field plaintext tambahan",
+      "langkah": "POST /topup, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Unrecognized key: \"amount\"\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "standard_8192",
+      "masukan": "Base64 tidak valid",
+      "langkah": "POST /topup, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"amount_ct_b64: Base64 tidak valid.\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "standard_8192",
+      "masukan": "Objek biner gagal dimuat",
+      "langkah": "POST /topup, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Invalid Base64 ciphertext: incompatible version\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "standard_8192",
+      "masukan": "Ciphertext dari profil lain",
+      "langkah": "POST /topup, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Invalid Base64 ciphertext: ciphertext data is invalid\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "standard_8192",
+      "masukan": "Kuantitas gagal dimuat",
+      "langkah": "POST /transact, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Invalid Base64 ciphertext: incompatible version\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "standard_8192",
+      "masukan": "Metadata gagal dimuat",
+      "langkah": "POST /transact, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Ciphertext rusak atau parameter CKKS berbeda.\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "standard_8192",
+      "masukan": "Produk tidak dikenal",
+      "langkah": "POST /transact, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Produk atau diskon tidak dikenal.\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "standard_8192",
+      "masukan": "Kode diskon tidak dikenal",
+      "langkah": "POST /transact, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Produk atau diskon tidak dikenal.\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "standard_8192",
+      "masukan": "Aktivasi dengan kunci publik rusak",
+      "langkah": "POST /activate, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Invalid public key or relinearization key: incompatible version\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "standard_8192",
+      "masukan": "Aktivasi menyertakan field kunci rahasia",
+      "langkah": "POST /activate, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Unrecognized key: \"secret_key_b64\"\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "standard_8192",
+      "masukan": "Aktivasi dengan parameter di luar profil",
+      "langkah": "POST /activate, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"CKKS encryption parameters are outside the allowed profile list.\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "standard_8192",
+      "masukan": "Ciphertext nominal 1000 dengan satu byte koefisien diubah",
+      "langkah": "Simpan tanpa kompresi, ubah satu byte, Topup pada akun terpisah",
+      "diharapkan": "Perilaku dicatat: validasi format tidak sama dengan deteksi manipulasi",
+      "aktual": "HTTP 200. Saldo setelahnya -2.6181696515477125e+31 (acuan tanpa manipulasi 101000)",
+      "status": "Tercatat"
+    },
+    {
+      "skenario": "U08",
+      "profil": "high_precision_16384",
+      "masukan": "JSON terpotong",
+      "langkah": "POST /topup, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Body is not valid JSON but content-type is set to 'application/json'\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "high_precision_16384",
+      "masukan": "Tipe data salah",
+      "langkah": "POST /topup, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"user_id: Invalid input: expected string, received number\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "high_precision_16384",
+      "masukan": "Field wajib hilang",
+      "langkah": "POST /topup, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"amount_ct_b64: Invalid input: expected string, received undefined\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "high_precision_16384",
+      "masukan": "Field plaintext tambahan",
+      "langkah": "POST /topup, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Unrecognized key: \"amount\"\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "high_precision_16384",
+      "masukan": "Base64 tidak valid",
+      "langkah": "POST /topup, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"amount_ct_b64: Base64 tidak valid.\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "high_precision_16384",
+      "masukan": "Objek biner gagal dimuat",
+      "langkah": "POST /topup, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Invalid Base64 ciphertext: incompatible version\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "high_precision_16384",
+      "masukan": "Ciphertext dari profil lain",
+      "langkah": "POST /topup, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Invalid Base64 ciphertext: ciphertext data is invalid\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "high_precision_16384",
+      "masukan": "Kuantitas gagal dimuat",
+      "langkah": "POST /transact, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Invalid Base64 ciphertext: incompatible version\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "high_precision_16384",
+      "masukan": "Metadata gagal dimuat",
+      "langkah": "POST /transact, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Ciphertext rusak atau parameter CKKS berbeda.\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "high_precision_16384",
+      "masukan": "Produk tidak dikenal",
+      "langkah": "POST /transact, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Produk atau diskon tidak dikenal.\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "high_precision_16384",
+      "masukan": "Kode diskon tidak dikenal",
+      "langkah": "POST /transact, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Produk atau diskon tidak dikenal.\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "high_precision_16384",
+      "masukan": "Aktivasi dengan kunci publik rusak",
+      "langkah": "POST /activate, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Invalid public key or relinearization key: incompatible version\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "high_precision_16384",
+      "masukan": "Aktivasi menyertakan field kunci rahasia",
+      "langkah": "POST /activate, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"Unrecognized key: \"secret_key_b64\"\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "high_precision_16384",
+      "masukan": "Aktivasi dengan parameter di luar profil",
+      "langkah": "POST /activate, lalu bandingkan saldo dan riwayat",
+      "diharapkan": "HTTP 400 tanpa perubahan data",
+      "aktual": "HTTP 400 \"CKKS encryption parameters are outside the allowed profile list.\". Saldo dan riwayat tidak berubah",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U08",
+      "profil": "high_precision_16384",
+      "masukan": "Ciphertext nominal 1000 dengan satu byte koefisien diubah",
+      "langkah": "Simpan tanpa kompresi, ubah satu byte, Topup pada akun terpisah",
+      "diharapkan": "Perilaku dicatat: validasi format tidak sama dengan deteksi manipulasi",
+      "aktual": "HTTP 200. Saldo setelahnya 1.1482473271765158e+46 (acuan tanpa manipulasi 101000)",
+      "status": "Tercatat"
+    },
+    {
+      "skenario": "U10",
+      "profil": "standard_8192",
+      "masukan": "ID yang belum diaktifkan",
+      "langkah": "CheckBalance, Topup, Transact, GetTransact",
+      "diharapkan": "HTTP 404 sesuai dokumentasi, akun tidak terbentuk",
+      "aktual": "CheckBalance HTTP 404, Topup HTTP 404, Transact HTTP 404, GetTransact HTTP 404. Akun tetap tidak ada",
+      "status": "Lulus"
+    },
+    {
+      "skenario": "U10",
+      "profil": "high_precision_16384",
+      "masukan": "ID yang belum diaktifkan",
+      "langkah": "CheckBalance, Topup, Transact, GetTransact",
+      "diharapkan": "HTTP 404 sesuai dokumentasi, akun tidak terbentuk",
+      "aktual": "CheckBalance HTTP 404, Topup HTTP 404, Transact HTTP 404, GetTransact HTTP 404. Akun tetap tidak ada",
+      "status": "Lulus"
+    }
+  ]
+}

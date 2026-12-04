@@ -5,11 +5,18 @@ import { z } from 'zod'
 import { evaluateTopup, evaluateTransact, EvaluatorInputError} from './evaluator'
 import { batchBill, catalog, pricing, profileFor, validateCipher, withContext } from './crypto'
 import { changeBalance, createAccount, getBalance, getKeys, history, HttpError } from './store'
+import { formatRequestLog } from './requestLog'
 
 const app = Fastify({ bodyLimit: 16 * 1024 * 1024 })
 
 await app.register(cors, {
     origin: process.env.FRONTEND_ORIGIN ?? /^http:\/\/(localhost|127\.0\.0\.1):(5173|4173)$/,
+})
+
+// Catat setiap data yang diterima dari klien beserta status responsnya.
+app.addHook('onResponse', async (req, reply) => {
+    if (req.method === 'OPTIONS') return
+    console.log(formatRequestLog(req.method, req.url, req.body, reply.statusCode))
 })
 
 const id = z.string().trim().min(1)
@@ -88,7 +95,7 @@ app.get<UserPath>('/api/balance/:id', req => {
     return { user_id, balance_ct_b64, ckks_profile }
 })
 
-app.get<UserPath>('/api/transaction/:id', req => {
+app.get<UserPath>('/api/transactions/:id', req => {
     const user_id = req.params.id 
     return { user_id, transactions: history(user_id)}
 })

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it } from 'vitest'
+import { saveRecords, type ScenarioRecord } from './system/record'
 import { loadEvaluatorContext } from '../src/evaluatorContext'
 import {
   decryptScalar,
@@ -23,6 +24,16 @@ interface DepthRow {
   result: 'success' | 'library-error'
   message?: string
 }
+
+const RECORDS: ScenarioRecord[] = []
+
+afterAll(() => {
+  saveRecords(
+    'u07-kedalaman',
+    RECORDS,
+    `Perkalian beruntun pada evaluator tanpa bootstrapping, nilai awal 1,5 dikalikan 1,1 tiap tahap. Batas galat absolut ${MONETARY_ERROR_TOLERANCE}.`
+  )
+})
 
 function getLastCoeffPrime(
   context: Awaited<ReturnType<typeof loadEvaluatorContext>>['context'],
@@ -140,6 +151,22 @@ describe.each(PROFILE_IDS)(
 
         const stageThree = rows.find((row) => row.stage === 3)
         const stageFour = rows.find((row) => row.stage === 4)
+
+        for (const row of rows) {
+          RECORDS.push({
+            skenario: 'U07',
+            profil: profileId,
+            masukan: `Perkalian ke-${row.stage}`,
+            langkah: 'Multiply, relinearize, rescale',
+            diharapkan: 'Level dan skala tercatat, penolakan pustaka atau galat melampaui batas saat kapasitas habis',
+            aktual:
+              `level ${row.chainIndex ?? '-'}, log2 skala ${row.log2Scale?.toFixed(6) ?? '-'}, ` +
+              (row.result === 'success'
+                ? `nilai ${row.value}, galat ${row.error?.toExponential(2)}`
+                : `ditolak pustaka: ${row.message}`),
+            status: 'Tercatat',
+          })
+        }
 
         if (profileId === 'standard_8192') {
           expect(

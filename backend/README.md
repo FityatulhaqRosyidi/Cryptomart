@@ -208,7 +208,7 @@ tidak membuktikan batas kontinu.
 
 ## Pengujian dan Benchmark
 
-Tes normal dijalankan dari direktori `evaluator` dengan:
+Tes normal dijalankan dari direktori `backend` dengan:
 
 ```sh
 npm test
@@ -226,6 +226,23 @@ Data mentah dan ringkasan disimpan di `bench/results/raw.json` dan
 `bench/results/standard_8192-artifacts.json` dan
 `bench/results/high_precision_16384-artifacts.json`.
 
+Waktu pembangkitan kunci, kripto klien, dan *end-to-end* serta ukuran artefak
+diukur oleh `bench/client.bench.test.ts` terhadap *server* yang dijalankan sebagai
+proses terpisah. Pengukuran ini memakai modul kripto `frontend` dan hasilnya
+disimpan di `bench/results/client-e2e.json`:
+
+```sh
+RUN_BENCH=1 npx vitest run bench/client.bench.test.ts
+```
+
+Pembagian waktu sisi klien menjadi pembangunan konteks SEAL, pemuatan kunci
+publik, dan enkripsi diukur dengan perintah berikut. Hasilnya disimpan di
+`bench/results/context-split.json`.
+
+```sh
+node bench/context-split.mjs
+```
+
 Level, skala, dan ukuran *ciphertext* setelah tiap operasi, galat penjumlahan
 tanpa penyelarasan, serta uji `Topup` bernilai besar sesudah `Transact`
 diperiksa oleh `tests/levelScale.test.ts`. Hasilnya disimpan di
@@ -234,6 +251,23 @@ diperiksa oleh `tests/levelScale.test.ts`. Hasilnya disimpan di
 ```sh
 RUN_BENCH=1 npx vitest run tests/levelScale.test.ts
 ```
+
+### Skenario U01 sampai U10
+
+U01 sampai U06, U08, dan U10 diuji oleh `tests/system/scenarios.test.ts`
+terhadap *server* yang dijalankan sebagai proses terpisah dengan basis data
+sementara. U07 dan U09 diuji pada evaluator oleh `tests/u07.test.ts` dan
+`tests/u09.test.ts`. Semua skenario dijalankan pada kedua profil dengan
+dependensi `backend` dan `frontend` sudah terpasang. Hasilnya disimpan di
+`tests/system/results/` dengan perintah:
+
+```sh
+SAVE_RESULTS=1 npx vitest run tests/system tests/u07 tests/u09 --maxWorkers=1 --minWorkers=1
+```
+
+Pada U02, *restart* klien disimulasikan dengan memuat ulang modul kripto dan
+mengimpor berkas kunci. Penutupan *browser* tidak dicakup oleh tes ini.
+Pemeriksaan U02 lewat antarmuka web dicatat di `tests/system/results/u02-gui.md`.
 
 ## Batasan
 
