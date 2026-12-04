@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import {
   Shield,
   ShoppingBag,
@@ -10,6 +10,10 @@ import {
   Activity,
   Server,
   X,
+  Sun,
+  Moon,
+  Lock,
+  Cloud,
 } from 'lucide-vue-next'
 import { useCryptomartStore } from './composables/useCryptomartStore'
 import StorefrontTab from './components/StorefrontTab.vue'
@@ -24,8 +28,37 @@ type TabId = 'store' | 'wallet' | 'history' | 'vault' | 'simd' | 'metrics'
 const store = useCryptomartStore()
 const activeTab = ref<TabId>('wallet')
 const apiBaseInput = ref(store.state.apiBaseUrl)
+const theme = ref<'dark' | 'light'>('dark')
+
+const latestMetric = computed(() => store.state.metrics[0] ?? null)
+
+function applyTheme(next: 'dark' | 'light') {
+  theme.value = next
+  document.documentElement.setAttribute('data-theme', next)
+  const meta = document.querySelector('meta[name="theme-color"]')
+  if (meta) {
+    meta.setAttribute('content', next === 'dark' ? '#090B10' : '#F6F8FC')
+  }
+  try {
+    localStorage.setItem('cv_theme', next)
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function toggleTheme() {
+  applyTheme(theme.value === 'dark' ? 'light' : 'dark')
+}
 
 onMounted(() => {
+  try {
+    const saved = localStorage.getItem('cv_theme')
+    if (saved === 'light' || saved === 'dark') {
+      applyTheme(saved)
+    }
+  } catch {
+    // ignore
+  }
   store.loadStoredAccounts()
   store.refreshCatalog()
 })
@@ -42,28 +75,43 @@ function applyApiUrl() {
 </script>
 
 <template>
-  <div class="app-shell">
-    <div class="site-header">
-      <header class="topbar">
-        <div class="brand">
-          <div class="brand-icon" aria-hidden="true">
-            <Shield :size="20" />
+  <div class="cv-shell">
+    <div class="cv-header-wrap">
+      <header class="cv-topbar">
+        <div class="cv-brand">
+          <div class="cv-brand-mark" aria-hidden="true">
+            <Shield :size="19" />
           </div>
           <div>
-            <div class="brand-title-row">
+            <div class="cv-brand-title">
               <h1>Cryptomart</h1>
-              <span class="brand-tag">CKKS FHE</span>
+              <span class="cv-pill cloud cv-num">
+                N={{ store.activeProfile.value.polyModulusDegree }} · Δ=2^{{
+                  store.activeProfile.value.scaleBits
+                }}
+              </span>
             </div>
-            <p>Client-side SEAL WASM Encryption • Secret Key Never Leaves Browser</p>
+            <p class="cv-brand-sub">
+              CipherVault CKKS FHE Commerce · Secret Key Never Leaves Browser
+            </p>
           </div>
         </div>
 
-        <div class="topbar-controls">
-          <div class="topbar-control-group">
-            <label class="topbar-control-label" for="active-account-select">Account</label>
+        <div class="cv-topbar-controls">
+          <span class="cv-badge client">
+            <Lock :size="11" />
+            CLIENT LOCAL · SK ISOLATED
+          </span>
+          <span class="cv-badge cloud">
+            <Cloud :size="11" />
+            CLOUD FHE · CIPHERTEXT ONLY
+          </span>
+
+          <div class="cv-control-pill">
+            <label for="active-account-select">Vault</label>
             <select
               id="active-account-select"
-              class="topbar-select"
+              class="cv-control-select"
               :value="store.state.activeUserId"
               @change="handleAccountChange"
             >
@@ -78,101 +126,109 @@ function applyApiUrl() {
             </select>
           </div>
 
-          <div class="topbar-control-group">
-            <Server :size="14" class="muted" style="margin-left: 4px;" />
+          <div class="cv-control-pill">
+            <Server :size="13" class="subtle" style="margin-left: 4px;" />
             <input
               v-model="apiBaseInput"
               type="text"
-              class="topbar-api-input mono"
+              class="cv-control-input cv-num"
               aria-label="Backend API URL"
               @keyup.enter="applyApiUrl"
             />
-            <button class="btn btn-secondary btn-sm" @click="applyApiUrl">
-              Set Backend API
+            <button class="cv-btn cv-btn-secondary cv-btn-sm" @click="applyApiUrl">
+              Set API
             </button>
           </div>
 
-          <div class="topbar-badges">
-            <span class="pill accent">Eval: Backend REST API</span>
-            <span class="pill success">sk: Local Only</span>
-          </div>
+          <button
+            class="cv-icon-btn"
+            :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+            :title="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+            @click="toggleTheme"
+          >
+            <Sun v-if="theme === 'dark'" :size="16" />
+            <Moon v-else :size="16" />
+          </button>
         </div>
       </header>
 
-      <div class="nav-wrap">
-        <nav class="nav-tabs" aria-label="Primary navigation">
+      <div class="cv-nav-bar">
+        <nav class="cv-nav-inner" aria-label="Primary navigation">
           <button
-            class="nav-tab"
+            class="cv-nav-tab"
             :class="{ active: activeTab === 'wallet' }"
             @click="activeTab = 'wallet'"
           >
             <Wallet :size="15" />
-            <span>Wallet & Activate</span>
+            <span>Encrypted Wallet</span>
           </button>
           <button
-            class="nav-tab"
+            class="cv-nav-tab"
             :class="{ active: activeTab === 'store' }"
             @click="activeTab = 'store'"
           >
             <ShoppingBag :size="15" />
-            <span>Storefront (Transact)</span>
+            <span>Storefront & Checkout</span>
           </button>
           <button
-            class="nav-tab"
+            class="cv-nav-tab"
             :class="{ active: activeTab === 'history' }"
             @click="activeTab = 'history'"
           >
             <History :size="15" />
-            <span>History (GetTransact)</span>
-            <span v-if="store.state.transactions.length > 0" class="nav-tab-badge">
+            <span>Transaction Ledger</span>
+            <span v-if="store.state.transactions.length > 0" class="cv-nav-count">
               {{ store.state.transactions.length }}
             </span>
           </button>
 
-          <span class="nav-divider" aria-hidden="true" />
+          <span class="cv-nav-divider" aria-hidden="true" />
 
           <button
-            class="nav-tab"
+            class="cv-nav-tab"
             :class="{ active: activeTab === 'vault' }"
             @click="activeTab = 'vault'"
           >
             <KeyRound :size="15" />
-            <span>Key Vault (Export/Import)</span>
+            <span>Key Vault & Sessions</span>
           </button>
           <button
-            class="nav-tab"
+            class="cv-nav-tab"
             :class="{ active: activeTab === 'simd' }"
             @click="activeTab = 'simd'"
           >
             <Layers :size="15" />
-            <span>SIMD Batch (Bonus)</span>
+            <span>SIMD Batch Lab</span>
+            <span class="cv-nav-badge">Bonus</span>
           </button>
           <button
-            class="nav-tab"
+            class="cv-nav-tab"
             :class="{ active: activeTab === 'metrics' }"
             @click="activeTab = 'metrics'"
           >
             <Activity :size="15" />
-            <span>Metrics & API Inspector</span>
-            <span v-if="store.state.apiLogs.length > 0" class="nav-tab-badge">
+            <span>Metrics & Inspector</span>
+            <span v-if="store.state.apiLogs.length > 0" class="cv-nav-count">
               {{ store.state.apiLogs.length }}
             </span>
           </button>
         </nav>
       </div>
+
+      <div class="cv-pulse-track" :class="{ active: store.state.busy }" aria-hidden="true" />
     </div>
 
-    <main class="main-container">
+    <main class="cv-main">
       <div
         v-if="store.state.statusBanner"
-        class="banner"
+        class="cv-banner"
         :class="store.state.statusBanner.type"
         role="status"
       >
         <span>{{ store.state.statusBanner.message }}</span>
         <button
-          class="banner-dismiss"
-          aria-label="Dismiss notification"
+          class="cv-banner-close"
+          aria-label="Dismiss status message"
           @click="store.state.statusBanner = null"
         >
           <X :size="15" />
@@ -186,5 +242,37 @@ function applyApiUrl() {
       <SimdBatchTab v-else-if="activeTab === 'simd'" />
       <MetricsApiTab v-else-if="activeTab === 'metrics'" />
     </main>
+
+    <footer class="cv-telemetry-footer">
+      <div class="cv-telemetry-inner">
+        <div class="row-gap">
+          <span class="cv-overline">Crypto Telemetry</span>
+          <span v-if="latestMetric" class="cv-pill cloud cv-num">
+            {{ latestMetric.operation }}
+          </span>
+          <span v-else class="subtle">Idle — waiting for CKKS operation</span>
+        </div>
+
+        <div v-if="latestMetric" class="cv-telemetry-metrics cv-num">
+          <span class="cv-telemetry-item">
+            Client: <strong>{{ latestMetric.clientCryptoMs.toFixed(1) }} ms</strong>
+          </span>
+          <span v-if="latestMetric.serverEvalMs !== undefined" class="cv-telemetry-item">
+            Server Eval: <strong>{{ latestMetric.serverEvalMs.toFixed(1) }} ms</strong>
+          </span>
+          <span class="cv-telemetry-item">
+            End-to-End: <strong>{{ latestMetric.endToEndMs.toFixed(1) }} ms</strong>
+          </span>
+          <span v-if="latestMetric.ciphertextBase64Bytes" class="cv-telemetry-item">
+            Payload:
+            <strong>{{ (latestMetric.ciphertextBase64Bytes / 1024).toFixed(1) }} KiB</strong>
+          </span>
+        </div>
+        <div v-else class="cv-num subtle">
+          Security: {{ store.activeProfile.value.securityLevel }} · Slots:
+          {{ store.activeProfile.value.slotCount }}
+        </div>
+      </div>
+    </footer>
   </div>
 </template>

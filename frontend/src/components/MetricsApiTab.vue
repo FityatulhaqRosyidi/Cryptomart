@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Activity, Download, Terminal } from 'lucide-vue-next'
+import { Activity, Download, Terminal, Cloud } from 'lucide-vue-next'
 import { useCryptomartStore } from '../composables/useCryptomartStore'
 
 const store = useCryptomartStore()
@@ -38,33 +38,33 @@ function exportMetricsJson() {
 
 <template>
   <div style="display: grid; gap: 20px;">
-    <section class="card">
-      <div class="row-between" style="margin-bottom: 14px;">
+    <section class="cv-panel">
+      <div class="cv-panel-head" style="margin-bottom: 14px;">
         <div>
-          <div class="section-eyebrow">Telemetry & Accuracy</div>
-          <h2 style="margin-bottom: 4px;">
-            <Activity :size="18" style="color: var(--blue);" />
+          <div class="cv-overline">Telemetry & CKKS Accuracy</div>
+          <h2>
+            <Activity :size="17" style="color: var(--cv-brand-primary);" />
             Performance & Numerical Error Log
           </h2>
-          <p class="card-subtitle" style="margin: 0;">
+          <p class="cv-subtitle" style="margin: 4px 0 0;">
             Tracks monotonic client crypto timing, server evaluation timing, end-to-end latency,
             and unrounded CKKS approximation error.
           </p>
         </div>
         <button
-          class="btn btn-secondary btn-sm"
+          class="cv-btn cv-btn-secondary cv-btn-sm"
           :disabled="store.state.metrics.length === 0"
           @click="exportMetricsJson"
         >
-          <Download :size="14" /> Export Metrics JSON
+          <Download :size="13" /> Export Metrics JSON
         </button>
       </div>
 
-      <div v-if="store.state.metrics.length === 0" class="empty-state">
-        <Activity :size="28" />
+      <div v-if="store.state.metrics.length === 0" class="cv-empty">
+        <Activity :size="28" style="color: var(--cv-cloud-solid); opacity: 0.7;" />
         <div>No operations measured yet.</div>
       </div>
-      <div v-else class="table-wrap">
+      <div v-else class="cv-table-wrap">
         <table>
           <thead>
             <tr>
@@ -79,24 +79,26 @@ function exportMetricsJson() {
           </thead>
           <tbody>
             <tr v-for="m in store.state.metrics" :key="m.id">
-              <td class="mono"><span class="pill accent">{{ m.operation }}</span></td>
-              <td class="mono small">{{ m.profileId }}</td>
-              <td class="mono">{{ m.clientCryptoMs.toFixed(2) }} ms</td>
-              <td class="mono">
+              <td><span class="cv-pill cloud cv-num">{{ m.operation }}</span></td>
+              <td class="cv-num small muted">{{ m.profileId }}</td>
+              <td class="cv-num">{{ m.clientCryptoMs.toFixed(2) }} ms</td>
+              <td class="cv-num">
                 {{ m.serverEvalMs !== undefined ? m.serverEvalMs.toFixed(2) + ' ms' : '—' }}
               </td>
-              <td class="mono" style="color: var(--navy);"><strong>{{ m.endToEndMs.toFixed(2) }} ms</strong></td>
-              <td class="mono small">
+              <td class="cv-num" style="font-weight: 600; color: var(--cv-text-primary);">
+                {{ m.endToEndMs.toFixed(2) }} ms
+              </td>
+              <td class="cv-num small muted">
                 <template v-if="m.ciphertextBinaryBytes">
                   {{ m.ciphertextBinaryBytes }} B / {{ m.ciphertextBase64Bytes }} B b64
                 </template>
                 <template v-else>—</template>
               </td>
-              <td class="mono small">
+              <td class="cv-num small">
                 <template v-if="m.referenceValue !== undefined && m.decryptedRawValue !== undefined">
                   y={{ m.referenceValue }}, ŷ={{ m.decryptedRawValue.toFixed(6) }}
-                  <div class="muted">
-                    e_abs={{ m.absError?.toExponential(3) }} | e_rel={{
+                  <div class="subtle">
+                    e_abs={{ m.absError?.toExponential(3) }} · e_rel={{
                       m.relError !== null && m.relError !== undefined
                         ? m.relError.toExponential(3)
                         : 'undef (y=0)'
@@ -111,19 +113,27 @@ function exportMetricsJson() {
       </div>
     </section>
 
-    <section class="card">
-      <div class="section-eyebrow">Network Inspector</div>
-      <h2>
-        <Terminal :size="18" style="color: var(--blue);" />
-        REST API Call Inspector
-      </h2>
-      <p class="card-subtitle">
+    <section class="cv-panel">
+      <div class="cv-panel-head">
+        <div>
+          <div class="cv-overline">Wire Protocol Audit</div>
+          <h2>
+            <Terminal :size="17" style="color: var(--cv-cloud-solid);" />
+            REST API Call Inspector
+          </h2>
+        </div>
+        <span class="cv-badge cloud">
+          <Cloud :size="10" />
+          ZERO SK LEAKAGE AUDIT
+        </span>
+      </div>
+      <p class="cv-subtitle">
         Inspect exact HTTP requests and JSON payloads sent by the Vue frontend (large Base64
         fields truncated in preview).
       </p>
 
-      <div v-if="store.state.apiLogs.length === 0" class="empty-state">
-        <Terminal :size="28" />
+      <div v-if="store.state.apiLogs.length === 0" class="cv-empty">
+        <Terminal :size="28" style="color: var(--cv-cloud-solid); opacity: 0.7;" />
         <div>No API calls recorded yet.</div>
       </div>
 
@@ -131,7 +141,7 @@ function exportMetricsJson() {
         <div
           v-for="log in store.state.apiLogs"
           :key="log.id"
-          class="api-log-item"
+          class="cv-api-item"
           :class="{ open: selectedLogId === log.id }"
         >
           <div
@@ -140,28 +150,31 @@ function exportMetricsJson() {
             @click="selectedLogId = selectedLogId === log.id ? null : log.id"
           >
             <div class="row-gap">
-              <span class="pill accent mono">{{ log.method }}</span>
-              <strong style="color: var(--navy);">{{ log.serviceName }}</strong>
-              <span class="mono small muted">{{ log.url }}</span>
+              <span class="cv-pill cloud cv-num">{{ log.method }}</span>
+              <strong style="color: var(--cv-text-primary);">{{ log.serviceName }}</strong>
+              <span class="cv-num small subtle">{{ log.url }}</span>
             </div>
             <div class="row-gap">
-              <span class="pill" :class="log.status >= 200 && log.status < 300 ? 'success' : 'danger'">
+              <span
+                class="cv-pill cv-num"
+                :class="log.status >= 200 && log.status < 300 ? 'client' : 'danger'"
+              >
                 HTTP {{ log.status }}
               </span>
-              <span class="mono small muted">{{ log.durationMs.toFixed(1) }} ms</span>
+              <span class="cv-num small subtle">{{ log.durationMs.toFixed(1) }} ms</span>
             </div>
           </div>
 
-          <div v-if="selectedLogId === log.id" style="margin-top: 12px;" class="grid-2">
+          <div v-if="selectedLogId === log.id" style="margin-top: 12px;" class="cv-grid-2">
             <div>
-              <div class="cipher-box-label">Request JSON</div>
-              <pre class="json-view">{{
+              <div class="cv-overline" style="margin-bottom: 6px;">Request JSON</div>
+              <pre class="cv-json">{{
                 log.requestBody ? JSON.stringify(sanitizeForPreview(log.requestBody), null, 2) : '(no body)'
               }}</pre>
             </div>
             <div>
-              <div class="cipher-box-label">Response JSON</div>
-              <pre class="json-view">{{
+              <div class="cv-overline" style="margin-bottom: 6px;">Response JSON</div>
+              <pre class="cv-json">{{
                 log.error
                   ? log.error
                   : JSON.stringify(sanitizeForPreview(log.responseBody), null, 2)

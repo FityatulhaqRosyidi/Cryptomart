@@ -1,23 +1,27 @@
 <script setup lang="ts">
-import { RefreshCw, History } from 'lucide-vue-next'
+import { RefreshCw, History, Lock, Cloud } from 'lucide-vue-next'
 import { useCryptomartStore } from '../composables/useCryptomartStore'
 
 const store = useCryptomartStore()
 </script>
 
 <template>
-  <section class="card">
-    <div class="row-between" style="margin-bottom: 16px;">
+  <section class="cv-panel">
+    <div class="cv-panel-head" style="margin-bottom: 14px;">
       <div>
-        <div class="section-eyebrow">Order Ledger</div>
-        <h2 style="margin-bottom: 4px;">Encrypted Transaction History (GetTransact)</h2>
-        <p class="card-subtitle" style="margin: 0;">
-          Fetches encrypted metadata <code>[prod_id, qty, disc_id]</code> and encrypted bills via
-          <code>GET /api/transactions/:userId</code>, then decrypts and recovers IDs locally.
+        <div class="row-gap" style="margin-bottom: 4px;">
+          <span class="cv-overline">Encrypted Ledger</span>
+          <span class="cv-badge client"><Lock :size="10" /> DECRYPTED LOCALLY</span>
+          <span class="cv-badge cloud"><Cloud :size="10" /> GET /api/transactions</span>
+        </div>
+        <h2>Transaction Ledger (GetTransact)</h2>
+        <p class="cv-subtitle" style="margin: 4px 0 0;">
+          Fetches encrypted metadata <code>[prod_id, qty, disc_id]</code> and encrypted bills from
+          the server, then decrypts and recovers catalog IDs locally using your secret key.
         </p>
       </div>
       <button
-        class="btn btn-primary"
+        class="cv-btn cv-btn-primary"
         :disabled="store.state.busy || !store.activeAccount.value"
         @click="store.fetchTransactions"
       >
@@ -26,64 +30,70 @@ const store = useCryptomartStore()
       </button>
     </div>
 
-    <div v-if="store.state.transactions.length === 0" class="empty-state">
-      <History :size="30" />
-      <div>No decrypted transactions loaded. Click "Fetch & Decrypt History" above.</div>
+    <div v-if="store.state.transactions.length === 0" class="cv-empty">
+      <History :size="30" style="color: var(--cv-cloud-solid); opacity: 0.7;" />
+      <div>No encrypted transactions loaded for this user_id yet. Click "Fetch & Decrypt History".</div>
     </div>
 
-    <div v-else class="table-wrap">
+    <div v-else class="cv-table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Transaction ID & Time</th>
-            <th>Metadata Ciphertext (Base64)</th>
-            <th>Decrypted Metadata Vector</th>
-            <th>Bill Ciphertext (Base64)</th>
-            <th>Decrypted Bill</th>
+            <th>Tx ID & Time (Open)</th>
+            <th>Item & Qty (Decrypted)</th>
+            <th>Total Bill (Decrypted)</th>
+            <th>Metadata Ciphertext</th>
+            <th>Bill Ciphertext</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="tx in store.state.transactions" :key="tx.transaction_id">
             <td>
-              <div class="mono small" style="color: var(--navy);">
-                <strong>{{ tx.transaction_id }}</strong>
+              <div class="cv-num small" style="color: var(--cv-text-primary); font-weight: 600;">
+                {{ tx.transaction_id }}
               </div>
-              <div class="muted small">{{ new Date(tx.timestamp).toLocaleString() }}</div>
+              <div class="subtle small">{{ new Date(tx.timestamp).toLocaleString() }}</div>
             </td>
             <td>
-              <div class="cipher-snippet">{{ tx.metadata_preview }}</div>
-            </td>
-            <td>
-              <div>
-                <strong style="color: var(--navy);">{{ tx.decrypted_metadata.productName }}</strong>
-                <span class="muted small"> ({{ tx.decrypted_metadata.productId }})</span>
+              <div style="font-weight: 600; color: var(--cv-text-primary);">
+                {{ tx.decrypted_metadata.productName }}
+                <span class="subtle small cv-num">({{ tx.decrypted_metadata.productId }})</span>
               </div>
-              <div class="small" style="margin-top: 2px;">
-                Qty: <strong class="mono">{{ tx.decrypted_metadata.quantityRounded }}</strong> |
-                Discount: <span class="mono">{{ tx.decrypted_metadata.discountCode }}</span>
+              <div class="small muted" style="margin-top: 2px;">
+                Qty: <strong class="cv-num" style="color: var(--cv-text-primary);">{{ tx.decrypted_metadata.quantityRounded }}</strong>
+                · Discount: <span class="cv-num">{{ tx.decrypted_metadata.discountCode }}</span>
               </div>
-              <div class="mono small muted" style="margin-top: 2px;">
+              <div class="cv-num small subtle" style="margin-top: 3px;">
                 Raw vec: [{{ tx.decrypted_metadata.productNumericIdRaw.toFixed(4) }},
                 {{ tx.decrypted_metadata.quantityRaw.toFixed(4) }},
                 {{ tx.decrypted_metadata.discountNumericIdRaw.toFixed(4) }}]
               </div>
               <span
-                class="pill"
-                :class="tx.decrypted_metadata.withinTolerance ? 'success' : 'danger'"
-                style="margin-top: 6px;"
+                class="cv-pill cv-num"
+                :class="tx.decrypted_metadata.withinTolerance ? 'client' : 'warning'"
+                style="margin-top: 6px; font-size: 0.68rem;"
               >
                 ID err: {{ tx.decrypted_metadata.maxIdRoundingError.toExponential(2) }}
               </span>
             </td>
             <td>
-              <div class="cipher-snippet">{{ tx.bill_preview }}</div>
-            </td>
-            <td>
-              <div class="mono" style="font-weight: 800; color: var(--navy);">
+              <div class="cv-num" style="font-weight: 700; font-size: 0.94rem; color: var(--cv-text-primary);">
                 {{ tx.decrypted_bill.roundedDisplay }}
               </div>
-              <div class="mono small muted">
+              <div class="cv-num small subtle">
                 Raw: {{ tx.decrypted_bill.rawValue.toFixed(8) }}
+              </div>
+            </td>
+            <td>
+              <div class="cv-ct-pill" style="max-width: 220px;">
+                <Lock :size="11" style="flex-shrink: 0;" />
+                <span class="cv-ct-pill-text cv-mono-ct">{{ tx.metadata_preview }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="cv-ct-pill" style="max-width: 220px;">
+                <Lock :size="11" style="flex-shrink: 0;" />
+                <span class="cv-ct-pill-text cv-mono-ct">{{ tx.bill_preview }}</span>
               </div>
             </td>
           </tr>
