@@ -23,7 +23,7 @@ Kedua profil memakai *security level* `tc128` (128 bit). Konfigurasi frontend ad
 
 ## Kode status HTTP
 
-| Kode | Artinya |
+| Kode | Deskripsi |
 | --- | --- |
 | `200 OK` | Request berhasil. |
 | `201 Created` | Akun baru berhasil diaktifkan. |
@@ -176,8 +176,6 @@ Kirim `product_id` dan `discount_code` sesuai katalog. Gunakan `NONE` untuk pemb
 ```
 
 Server memberi setiap pembelian `transaction_id` berupa UUID v4. Gunakan ID ini untuk mencocokkan pembelian dengan entri riwayatnya.
-
-> Pada Tabel 2.4 spesifikasi tugas, frasa “ciphertext nominal pengisian saldo” di baris `Transact` adalah salah tulis. Format pembelian mengikuti bagian 2.2 dan 2.4 (hlm. 14, 18–20, Algoritma 1).
 
 ### Riwayat pembelian — `GET /api/transactions/:userId`
 
