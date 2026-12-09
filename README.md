@@ -71,6 +71,7 @@ docker compose up --build
 
 ## Akses
 
+- [Dokumentasi API](https://fityatulhaqrosyidi.github.io/Cryptomart/)
 - [Frontend](http://localhost:5173)
 - [API katalog](http://localhost:3000/api/catalog)
 
