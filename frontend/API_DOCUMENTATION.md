@@ -1,40 +1,38 @@
 # Dokumentasi REST API Cryptomart
 
-Cryptomart adalah layanan e-commerce yang menggunakan Homomorphic Encryption untuk menghitung saldo dan tagihan saat data masih terenkripsi. 
-
-
+Cryptomart adalah layanan e-commerce yang memakai *homomorphic encryption* untuk menghitung saldo dan tagihan langsung pada *ciphertext* (data terenkripsi).
 
 ## Koneksi dan format data
 
-- Alamat dasar API adalah `http://localhost:3000/api`. Untuk menggantinya, atur `VITE_API_BASE_URL` atau ubah alamat di bilah atas aplikasi.
-- Gunakan `application/json` untuk header `Content-Type` dan `Accept`. Batas ukuran isi permintaan adalah **16 MiB** (16.777.216 byte), termasuk data Base64.
+- *Base URL* API adalah `http://localhost:3000/api`. Untuk menggantinya, atur `VITE_API_BASE_URL` atau ubah alamat di bilah atas aplikasi.
+- Gunakan `application/json` untuk header `Content-Type` dan `Accept`. Batas ukuran *request body* adalah **16 MiB** (16.777.216 byte), termasuk data Base64.
 - Secara bawaan, CORS mengizinkan akses dari `http://localhost` dan `http://127.0.0.1` pada port `5173` atau `4173`.
 
-Kolom berakhiran `_b64` berisi data biner Microsoft SEAL yang dikompresi dengan `zstd` lalu dikodekan ke Base64. Ganti setiap `<...>` dalam contoh JSON dengan data Base64 yang sesuai. Kolom `server_eval_ms` menunjukkan waktu pemrosesan di server dalam milidetik.
+*Field* berakhiran `_b64` berisi data biner Microsoft SEAL yang dikompresi dengan `zstd` lalu dikodekan ke Base64. Ganti setiap `<...>` dalam contoh JSON dengan data Base64 yang sesuai. *Field* `server_eval_ms` menunjukkan waktu pemrosesan di server dalam milidetik.
 
 ### Profil enkripsi CKKS
 
-Klien Vue 3 memakai Microsoft SEAL melalui `node-seal` 5.1.7 (WebAssembly). Backend Node.js memakai versi yang sama. Untuk membaca data di C++ dengan Microsoft SEAL 4.x, dekode Base64 terlebih dahulu.
+Frontend Vue 3 memakai Microsoft SEAL melalui `node-seal` 5.1.7 (WebAssembly). Backend Node.js memakai versi yang sama. Untuk membaca data di C++ dengan Microsoft SEAL 4.x, dekode Base64 terlebih dahulu.
 
-| Profil | Derajat polinomial | Rantai modulus (bit) | Skala | Slot | Kedalaman perkalian |
+| Profil | Polynomial modulus degree | Coefficient modulus (bit) | Scale | Slot | Multiplicative depth |
 | --- | ---: | --- | ---: | ---: | ---: |
 | `standard_8192` | 8192 | [60, 40, 40, 60] | 2⁴⁰ | 4096 | 2 |
 | `high_precision_16384` | 16384 | [60, 45, 45, 45, 60] | 2⁴⁵ | 8192 | 3 |
 
-Kedua profil memakai tingkat keamanan `tc128` (128 bit). Konfigurasi klien ada di `src/config/ckksProfiles.ts`.
+Kedua profil memakai *security level* `tc128` (128 bit). Konfigurasi frontend ada di `src/config/ckksProfiles.ts`.
 
 ## Kode status HTTP
 
 | Kode | Artinya |
 | --- | --- |
-| `200 OK` | Permintaan berhasil. |
+| `200 OK` | Request berhasil. |
 | `201 Created` | Akun baru berhasil diaktifkan. |
-| `400 Bad Request` | Format JSON, kolom, atau Base64 keliru. Kode ini juga berlaku jika data enkripsi tidak cocok, produk atau diskon tidak dikenal, atau susunan slot tidak valid. |
+| `400 Bad Request` | Format JSON, *field*, atau Base64 keliru. Kode ini juga berlaku jika data enkripsi tidak cocok, produk atau diskon tidak dikenal, atau susunan slot tidak valid. |
 | `404 Not Found` | Akun belum aktif. |
 | `409 Conflict` | ID pengguna sudah dipakai oleh akun aktif. |
-| `413 Payload Too Large` | Isi permintaan melebihi 16 MiB. |
+| `413 Payload Too Large` | *Request body* melebihi 16 MiB. |
 
-Jika permintaan gagal, saldo dan riwayat tetap utuh. Klien dapat membaca penyebabnya di kolom `error`. Berikut contoh respons `409 Conflict` saat akun diaktifkan dua kali.
+Jika request gagal, saldo dan riwayat tetap utuh. Client dapat membaca penyebabnya di *field* `error`. Berikut contoh response `409 Conflict` saat akun diaktifkan dua kali.
 
 ```json
 {
@@ -46,9 +44,9 @@ Jika permintaan gagal, saldo dan riwayat tetap utuh. Klien dapat membaca penyeba
 
 ### Katalog produk dan diskon — `GET /api/catalog`
 
-Ambil harga, ID numerik produk, dan aturan diskon sebelum membuat transaksi. Jika katalog gagal dimuat, klien memakai data bawaan di `src/config/catalogDefaults.ts`.
+Ambil harga, ID numerik produk, dan aturan diskon sebelum membuat transaksi. Jika katalog gagal dimuat, frontend memakai data bawaan di `src/config/catalogDefaults.ts`.
 
-**Contoh respons `200 OK`** (sebagian isi katalog)
+**Contoh response `200 OK`** (sebagian isi katalog)
 
 ```json
 {
@@ -83,9 +81,9 @@ Ambil harga, ID numerik produk, dan aturan diskon sebelum membuat transaksi. Jik
 
 ### Aktivasi akun — `POST /api/activate`
 
-Kirim profil CKKS, parameter, kunci publik, kunci relinearisasi, dan saldo awal nol yang sudah dienkripsi. Server memeriksa kecocokan parameter, kunci, dan saldo dengan profil yang dipilih, lalu menyimpan data akun di SQLite. Jika `user_id` sudah aktif, server mengembalikan `409 Conflict`.
+Kirim profil CKKS, parameter, *public key*, *relinearization key*, dan ciphertext saldo awal nol. Server memeriksa kecocokan parameter, kunci, dan saldo dengan profil yang dipilih, lalu menyimpan data akun di SQLite. Jika `user_id` sudah aktif, server mengembalikan `409 Conflict`.
 
-**Permintaan**
+**Request body**
 
 ```json
 {
@@ -98,7 +96,7 @@ Kirim profil CKKS, parameter, kunci publik, kunci relinearisasi, dan saldo awal 
 }
 ```
 
-**Respons `201 Created`**
+**Response `201 Created`**
 
 ```json
 {
@@ -111,9 +109,9 @@ Kirim profil CKKS, parameter, kunci publik, kunci relinearisasi, dan saldo awal 
 
 ### Cek saldo — `GET /api/balance/:userId`
 
-Ganti `:userId` dengan ID pengguna yang sudah dikodekan untuk URL, misalnya `/api/balance/alice`. Dekripsi `balance_ct_b64` di peramban untuk melihat saldo.
+Ganti `:userId` dengan ID pengguna yang sudah di-*URL-encode*, misalnya `/api/balance/alice`. Dekripsi `balance_ct_b64` di browser untuk melihat saldo.
 
-**Respons `200 OK`**
+**Response `200 OK`**
 
 ```json
 {
@@ -125,9 +123,9 @@ Ganti `:userId` dengan ID pengguna yang sudah dikodekan untuk URL, misalnya `/ap
 
 ### Isi saldo — `POST /api/topup`
 
-Enkripsi nominal isi saldo dengan kunci publik akun. Server menyelaraskan level modulus dan skala sebelum menjumlahkan saldo lama dengan nominal tersebut, lalu menyimpan dan mengembalikan saldo baru.
+Enkripsi nominal isi saldo dengan *public key* akun. Server menyelaraskan *modulus level* dan *scale* sebelum menjumlahkan saldo lama dengan nominal tersebut, lalu menyimpan dan mengembalikan saldo baru.
 
-**Permintaan**
+**Request body**
 
 ```json
 {
@@ -136,7 +134,7 @@ Enkripsi nominal isi saldo dengan kunci publik akun. Server menyelaraskan level 
 }
 ```
 
-**Respons `200 OK`**
+**Response `200 OK`**
 
 ```json
 {
@@ -150,7 +148,7 @@ Enkripsi nominal isi saldo dengan kunci publik akun. Server menyelaraskan level 
 
 Kirim `product_id` dan `discount_code` sesuai katalog. Gunakan `NONE` untuk pembelian tanpa diskon. Enkripsi jumlah barang di `quantity_ct_b64`. Untuk `metadata_ct_b64`, enkripsi vektor `[ID numerik produk, jumlah barang, ID numerik diskon]` dalam urutan itu.
 
-**Permintaan**
+**Request body**
 
 ```json
 {
@@ -162,9 +160,9 @@ Kirim `product_id` dan `discount_code` sesuai katalog. Gunakan `NONE` untuk pemb
 }
 ```
 
-**Tagihan = harga satuan × jumlah barang × (1 − proporsi diskon) − potongan tetap.** Proporsi diskon berkisar dari 0 sampai 1 dan potongan tetap minimal 0. Server melakukan relinearisasi dan menyesuaikan skala tiap selesai mengalikan data terenkripsi. Saldo kemudian berkurang sebesar tagihan dan bisa menjadi negatif. Server menyimpan saldo baru dan catatan pembelian dalam satu transaksi.
+**Tagihan = harga satuan × jumlah barang × (1 − proporsi diskon) − potongan tetap.** Proporsi diskon berkisar dari 0 sampai 1 dan potongan tetap minimal 0. Server menjalankan *relinearization* dan *rescaling* setelah setiap perkalian ciphertext. Saldo kemudian berkurang sebesar tagihan dan bisa menjadi negatif. Server menyimpan saldo baru dan catatan pembelian dalam satu transaksi.
 
-**Respons `200 OK`**
+**Response `200 OK`**
 
 ```json
 {
@@ -183,9 +181,9 @@ Server memberi setiap pembelian `transaction_id` berupa UUID v4. Gunakan ID ini 
 
 ### Riwayat pembelian — `GET /api/transactions/:userId`
 
-Ganti `:userId` dengan ID pengguna, misalnya `/api/transactions/alice`. Setiap entri memuat ID transaksi, waktu pembelian, serta metadata dan tagihan terenkripsi.
+Ganti `:userId` dengan ID pengguna, misalnya `/api/transactions/alice`. Setiap entri memuat ID transaksi, waktu pembelian, serta ciphertext metadata dan tagihan.
 
-**Respons `200 OK`**
+**Response `200 OK`**
 
 ```json
 {
@@ -203,11 +201,11 @@ Ganti `:userId` dengan ID pengguna, misalnya `/api/transactions/alice`. Setiap e
 
 ### Hitung beberapa tagihan sekaligus (SIMD) — `POST /api/batch-transact`
 
-Setiap slot mewakili satu pembelian. Enkripsi semua jumlah barang dalam satu vektor `quantities_ct_b64` dan isi slot sisanya dengan nol. Server menghitung tagihan per slot dengan rumus pembelian yang sama tanpa mengubah saldo atau riwayat.
+Setiap slot mewakili satu pembelian. Enkripsi vektor jumlah barang menjadi satu ciphertext `quantities_ct_b64`. Slot sisanya diisi nol (*zero-padding*). Server menghitung tagihan per slot dengan rumus pembelian yang sama tanpa mengubah saldo atau riwayat.
 
 Isi `batch_size` dengan jumlah entri di `items`, minimal 1 dan maksimal sebanyak slot profil. Nomor `slot_index` harus unik dan mencakup semua indeks dari 0 hingga `batch_size - 1`.
 
-**Permintaan**
+**Request body**
 
 ```json
 {
@@ -223,7 +221,7 @@ Isi `batch_size` dengan jumlah entri di `items`, minimal 1 dan maksimal sebanyak
 }
 ```
 
-**Respons `200 OK`**
+**Response `200 OK`**
 
 ```json
 {
