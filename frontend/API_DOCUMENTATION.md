@@ -1,60 +1,55 @@
-# Cryptomart Backend REST API Specification
+# Dokumentasi REST API Cryptomart
 
-This document describes every HTTP REST API endpoint called by the **Cryptomart Vue 3 Frontend** (`src/services/apiClient.ts`), along with exact JSON request/response schemas, HTTP status codes, CKKS serialization details, and the homomorphic evaluation algorithm required on the backend.
+Cryptomart adalah layanan e-commerce yang menggunakan Homomorphic Encryption untuk menghitung saldo dan tagihan saat data masih terenkripsi. 
 
----
 
-## 1. Base Configuration & Transport
 
-- **Default Base URL**: `http://localhost:3000/api` (configurable via `VITE_API_BASE_URL` or the UI top bar)
-- **Content-Type**: `application/json`
-- **Accept**: `application/json`
-- **CORS**: Backend must allow CORS requests from the Vite dev/preview origin (e.g., `http://localhost:5173`).
+## Koneksi dan format data
 
-### Standard Error Response Format
-For `400 Bad Request` or `404 Not Found` responses, the frontend reads the `error` field if present:
+- Alamat dasar API adalah `http://localhost:3000/api`. Untuk menggantinya, atur `VITE_API_BASE_URL` atau ubah alamat di bilah atas aplikasi.
+- Gunakan `application/json` untuk header `Content-Type` dan `Accept`. Batas ukuran isi permintaan adalah **16 MiB** (16.777.216 byte), termasuk data Base64.
+- Secara bawaan, CORS mengizinkan akses dari `http://localhost` dan `http://127.0.0.1` pada port `5173` atau `4173`.
+
+Kolom berakhiran `_b64` berisi data biner Microsoft SEAL yang dikompresi dengan `zstd` lalu dikodekan ke Base64. Ganti setiap `<...>` dalam contoh JSON dengan data Base64 yang sesuai. Kolom `server_eval_ms` menunjukkan waktu pemrosesan di server dalam milidetik.
+
+### Profil enkripsi CKKS
+
+Klien Vue 3 memakai Microsoft SEAL melalui `node-seal` 5.1.7 (WebAssembly). Backend Node.js memakai versi yang sama. Untuk membaca data di C++ dengan Microsoft SEAL 4.x, dekode Base64 terlebih dahulu.
+
+| Profil | Derajat polinomial | Rantai modulus (bit) | Skala | Slot | Kedalaman perkalian |
+| --- | ---: | --- | ---: | ---: | ---: |
+| `standard_8192` | 8192 | [60, 40, 40, 60] | 2⁴⁰ | 4096 | 2 |
+| `high_precision_16384` | 16384 | [60, 45, 45, 45, 60] | 2⁴⁵ | 8192 | 3 |
+
+Kedua profil memakai tingkat keamanan `tc128` (128 bit). Konfigurasi klien ada di `src/config/ckksProfiles.ts`.
+
+## Kode status HTTP
+
+| Kode | Artinya |
+| --- | --- |
+| `200 OK` | Permintaan berhasil. |
+| `201 Created` | Akun baru berhasil diaktifkan. |
+| `400 Bad Request` | Format JSON, kolom, atau Base64 keliru. Kode ini juga berlaku jika data enkripsi tidak cocok, produk atau diskon tidak dikenal, atau susunan slot tidak valid. |
+| `404 Not Found` | Akun belum aktif. |
+| `409 Conflict` | ID pengguna sudah dipakai oleh akun aktif. |
+| `413 Payload Too Large` | Isi permintaan melebihi 16 MiB. |
+
+Jika permintaan gagal, saldo dan riwayat tetap utuh. Klien dapat membaca penyebabnya di kolom `error`. Berikut contoh respons `409 Conflict` saat akun diaktifkan dua kali.
+
 ```json
 {
-  "error": "Human-readable explanation of validation or lookup failure."
+  "error": "Akun sudah aktif."
 }
 ```
 
-### Status Code Rules
-- `200 OK` / `201 Created`: Operation succeeded.
-- `400 Bad Request`: Malformed JSON, missing required fields, invalid Base64, deserialization failure, context/parameter mismatch, unknown `product_id` / `discount_code`, or batch capacity exceeded.
-- `404 Not Found`: Requested `user_id` has not been activated yet (`CheckBalance`, `Topup`, `Transact`, `GetTransact`, `BatchTransact`).
-- If any request fails or is rejected, the server **must not** partially modify the account's balance or transaction history.
+## Endpoint
 
----
+### Katalog produk dan diskon — `GET /api/catalog`
 
-## 2. CKKS Serialization & Parameter Compatibility
+Ambil harga, ID numerik produk, dan aturan diskon sebelum membuat transaksi. Jika katalog gagal dimuat, klien memakai data bawaan di `src/config/catalogDefaults.ts`.
 
-The frontend runs **Microsoft SEAL** via `node-seal` (`v5.1.7`, WebAssembly) directly in the browser.
+**Contoh respons `200 OK`** (sebagian isi katalog)
 
-- **Binary Serialization**: Uses Microsoft SEAL's native binary format compressed with **`zstd`** (`ComprModeType.zstd`), then encoded as standard **Base64** strings inside JSON.
-- **Recommended Backend FHE Libraries for 100% Native Binary Compatibility**:
-  - **Node.js / TypeScript**: `node-seal` (`v5.1.7`) — identical SEAL C++/WASM serialization format (`params.load(b64)`, `pk.load(context, b64)`, `rk.load(context, b64)`, `ct.load(context, b64)`).
-  - **C++**: `Microsoft SEAL` (v4.x) — wire-compatible binary serialization when base64-decoded.
-- **Trust Boundary**:
-  - The client **NEVER** sends `secret_key` (`sk`) to the server.
-  - The server **NEVER** performs decryption or exposes any decryption endpoint.
-  - The server stores `(ckks_profile, params_b64, public_key_b64, relin_key_b64, balance_ct_b64, transactions[])` per `user_id` in persistent storage (e.g., SQLite, PostgreSQL, or JSON file).
-
-### Parameter Profiles (`src/config/ckksProfiles.ts`)
-
-| Profile ID | `polyModulusDegree` ($N$) | `coeffModulusBitSizes` | `scaleBits` ($\Delta = 2^b$) | Security Level | Slots ($N/2$) | Multiplicative Depth |
-|---|---|---|---|---|---|---|
-| `standard_8192` | `8192` | `[60, 40, 40, 60]` | `40` | `tc128` (128-bit) | `4096` | `2` |
-| `high_precision_16384` | `16384` | `[60, 45, 45, 45, 60]` | `45` | `tc128` (128-bit) | `8192` | `3` |
-
----
-
-## 3. REST API Endpoints
-
-### 3.1 `GET /api/catalog` (Optional / Recommended Helper)
-Fetches the non-sensitive product catalog and discount rules so the client's numeric ID mapping stays synchronized with the server. (If unavailable, the frontend falls back to `src/config/catalogDefaults.ts`).
-
-**Response (`200 OK`)**:
 ```json
 {
   "products": [
@@ -86,12 +81,12 @@ Fetches the non-sensitive product catalog and discount rules so the client's num
 }
 ```
 
----
+### Aktivasi akun — `POST /api/activate`
 
-### 3.2 `POST /api/activate` — Activate Account (`Activate`)
-Registers a user account on the server with their public CKKS parameters, public key (`pk`), relinearization keys (`rk`), and encrypted initial zero balance.
+Kirim profil CKKS, parameter, kunci publik, kunci relinearisasi, dan saldo awal nol yang sudah dienkripsi. Server memeriksa kecocokan parameter, kunci, dan saldo dengan profil yang dipilih, lalu menyimpan data akun di SQLite. Jika `user_id` sudah aktif, server mengembalikan `409 Conflict`.
 
-**Request Body**:
+**Permintaan**
+
 ```json
 {
   "user_id": "alice",
@@ -103,13 +98,8 @@ Registers a user account on the server with their public CKKS parameters, public
 }
 ```
 
-**Backend Validation**:
-1. Verify all fields are non-empty strings and `ckks_profile` is valid.
-2. Load `params_b64` into `SEALContext` with `tc128` security check (`context.parametersSet() === true`).
-3. Verify `public_key_b64`, `relin_key_b64`, and `initial_balance_ct_b64` deserialize cleanly under that `context`.
-4. Persist the account record keyed by `user_id`.
+**Respons `201 Created`**
 
-**Response (`201 Created` or `200 OK`)**:
 ```json
 {
   "status": "activated",
@@ -119,15 +109,12 @@ Registers a user account on the server with their public CKKS parameters, public
 }
 ```
 
----
+### Cek saldo — `GET /api/balance/:userId`
 
-### 3.3 `GET /api/balance/:userId` — Check Encrypted Balance (`CheckBalance`)
-Returns the user's current encrypted balance ciphertext. The client decrypts it locally using `sk`.
+Ganti `:userId` dengan ID pengguna yang sudah dikodekan untuk URL, misalnya `/api/balance/alice`. Dekripsi `balance_ct_b64` di peramban untuk melihat saldo.
 
-**Path Parameter**:
-- `userId` (`string`): URL-encoded user ID.
+**Respons `200 OK`**
 
-**Response (`200 OK`)**:
 ```json
 {
   "user_id": "alice",
@@ -136,15 +123,12 @@ Returns the user's current encrypted balance ciphertext. The client decrypts it 
 }
 ```
 
-**Error Responses**:
-- `404 Not Found` if `userId` is not activated.
+### Isi saldo — `POST /api/topup`
 
----
+Enkripsi nominal isi saldo dengan kunci publik akun. Server menyelaraskan level modulus dan skala sebelum menjumlahkan saldo lama dengan nominal tersebut, lalu menyimpan dan mengembalikan saldo baru.
 
-### 3.4 `POST /api/topup` — Homomorphic Balance Top-Up (`Topup`)
-Adds an encrypted top-up nominal (`amount_ct_b64`) to the user's stored encrypted balance (`balance_ct_b64`) homomorphically.
+**Permintaan**
 
-**Request Body**:
 ```json
 {
   "user_id": "alice",
@@ -152,14 +136,8 @@ Adds an encrypted top-up nominal (`amount_ct_b64`) to the user's stored encrypte
 }
 ```
 
-**Backend Evaluation**:
-1. Look up `user_id` (`404` if missing).
-2. Load user's `context`, stored `ct_bal`, and incoming `ct_amt` (`400` if invalid Base64 or context mismatch).
-3. Align modulus level (`cipherModSwitchTo` to the lower `coeffModulusSize`) and align scale (`ct_other.setScale(ct_target.scale)`).
-4. Compute `ct_bal_new = evaluator.add(ct_bal, ct_amt)`.
-5. Persist `ct_bal_new` and return it.
+**Respons `200 OK`**
 
-**Response (`200 OK`)**:
 ```json
 {
   "user_id": "alice",
@@ -168,12 +146,12 @@ Adds an encrypted top-up nominal (`amount_ct_b64`) to the user's stored encrypte
 }
 ```
 
----
+### Pembelian — `POST /api/transact`
 
-### 3.5 `POST /api/transact` — Encrypted Purchase (`Transact`)
-> **Note regarding Assignment Spec Table 2.4**: Table 2.4 in the assignment PDF contains a copy-paste typo in the `Transact` row mentioning "ciphertext nominal pengisian saldo". Per Sections 2.2 & 2.4 (pp. 14, 18–20, Algorithm 1), `Transact` takes `user_id`, plaintext `product_id` and `discount_code` (for catalog lookup), encrypted `quantity_ct_b64`, and encrypted `metadata_ct_b64` (`[product_numeric_id, quantity, discount_numeric_id]`).
+Kirim `product_id` dan `discount_code` sesuai katalog. Gunakan `NONE` untuk pembelian tanpa diskon. Enkripsi jumlah barang di `quantity_ct_b64`. Untuk `metadata_ct_b64`, enkripsi vektor `[ID numerik produk, jumlah barang, ID numerik diskon]` dalam urutan itu.
 
-**Request Body**:
+**Permintaan**
+
 ```json
 {
   "user_id": "alice",
@@ -184,33 +162,13 @@ Adds an encrypted top-up nominal (`amount_ct_b64`) to the user's stored encrypte
 }
 ```
 
-**Backend Homomorphic Evaluation (Algorithm 1)**:
-1. Validate `user_id` (`404` if inactive), `product_id` (`400` if unknown), and `discount_code` (`400` if unknown).
-2. Load `context`, `pk`, `rk`, stored `c_b` (`balance_ct_b64`), `c_q` (`quantity_ct_b64`), and validate `c_m` (`metadata_ct_b64`) deserializes under `context`.
-3. Look up unit price $p$, percentage discount $d \in [0, 1]$, and fixed cut $k \ge 0$ from the server catalog.
-4. Encode & encrypt using user's `pk` at the profile's `scale`:
-   - $c_p \leftarrow \text{Enc}_{pk}(p)$
-   - $c_d \leftarrow \text{Enc}_{pk}(1 - d)$
-   - $c_k \leftarrow \text{Enc}_{pk}(k)$
-5. First ciphertext × ciphertext multiplication:
-   - $c_u \leftarrow \text{multiply}(c_p, c_q)$
-   - $\text{relinearize}(c_u, rk)$
-   - $\text{rescaleToNext}(c_u)$
-6. Align $c_d$ to $c_u$'s modulus level (`cipherModSwitchTo(c_d, c_u.parmsId)`) and scale (`c_d.setScale(c_u.scale)`).
-7. Second ciphertext × ciphertext multiplication:
-   - $c_v \leftarrow \text{multiply}(c_u, c_d)$
-   - $\text{relinearize}(c_v, rk)$
-   - $\text{rescaleToNext}(c_v)$
-8. Align $c_k$ and $c_v$ to the same modulus level & scale, then subtract fixed cut:
-   - $c_t \leftarrow \text{sub}(c_v, c_k)$
-9. Align $c_b$ and $c_t$ to the same modulus level & scale, then update balance (do **not** check balance sufficiency; negative balances are allowed and detected by client after decryption):
-   - $c_b' \leftarrow \text{sub}(c_b, c_t)$
-10. **Atomically** persist the updated `balance_ct_b64` ($c_b'$) AND append `{ transaction_id, timestamp, metadata_ct_b64, bill_ct_b64 }` to the user's transaction history.
+**Tagihan = harga satuan × jumlah barang × (1 − proporsi diskon) − potongan tetap.** Proporsi diskon berkisar dari 0 sampai 1 dan potongan tetap minimal 0. Server melakukan relinearisasi dan menyesuaikan skala tiap selesai mengalikan data terenkripsi. Saldo kemudian berkurang sebesar tagihan dan bisa menjadi negatif. Server menyimpan saldo baru dan catatan pembelian dalam satu transaksi.
 
-**Response (`200 OK` or `201 Created`)**:
+**Respons `200 OK`**
+
 ```json
 {
-  "transaction_id": "TXN-1732170000000-AB12C",
+  "transaction_id": "3b65b523-cdd2-46fb-8841-27ebbd62194b",
   "user_id": "alice",
   "bill_ct_b64": "<Base64 SEAL Ciphertext c_t>",
   "balance_ct_b64": "<Base64 SEAL Ciphertext c_b'>",
@@ -219,21 +177,22 @@ Adds an encrypted top-up nominal (`amount_ct_b64`) to the user's stored encrypte
 }
 ```
 
----
+Server memberi setiap pembelian `transaction_id` berupa UUID v4. Gunakan ID ini untuk mencocokkan pembelian dengan entri riwayatnya.
 
-### 3.6 `GET /api/transactions/:userId` — Fetch Encrypted History (`GetTransact`)
-Returns all recorded encrypted transactions for `userId`.
+> Pada Tabel 2.4 spesifikasi tugas, frasa “ciphertext nominal pengisian saldo” di baris `Transact` adalah salah tulis. Format pembelian mengikuti bagian 2.2 dan 2.4 (hlm. 14, 18–20, Algoritma 1).
 
-**Path Parameter**:
-- `userId` (`string`): URL-encoded user ID.
+### Riwayat pembelian — `GET /api/transactions/:userId`
 
-**Response (`200 OK`)**:
+Ganti `:userId` dengan ID pengguna, misalnya `/api/transactions/alice`. Setiap entri memuat ID transaksi, waktu pembelian, serta metadata dan tagihan terenkripsi.
+
+**Respons `200 OK`**
+
 ```json
 {
   "user_id": "alice",
   "transactions": [
     {
-      "transaction_id": "TXN-1732170000000-AB12C",
+      "transaction_id": "3b65b523-cdd2-46fb-8841-27ebbd62194b",
       "timestamp": "2026-11-21T07:45:00.000Z",
       "metadata_ct_b64": "<Base64 SEAL Ciphertext>",
       "bill_ct_b64": "<Base64 SEAL Ciphertext>"
@@ -242,12 +201,14 @@ Returns all recorded encrypted transactions for `userId`.
 }
 ```
 
----
+### Hitung beberapa tagihan sekaligus (SIMD) — `POST /api/batch-transact`
 
-### 3.7 `POST /api/batch-transact` — Bonus: SIMD Batch Bill Evaluation
-Evaluates $m$ independent bills in parallel inside a **single CKKS ciphertext** using slots $0 \dots m-1$ (remaining slots zero-padded). Does **not** modify balance or transaction history.
+Setiap slot mewakili satu pembelian. Enkripsi semua jumlah barang dalam satu vektor `quantities_ct_b64` dan isi slot sisanya dengan nol. Server menghitung tagihan per slot dengan rumus pembelian yang sama tanpa mengubah saldo atau riwayat.
 
-**Request Body**:
+Isi `batch_size` dengan jumlah entri di `items`, minimal 1 dan maksimal sebanyak slot profil. Nomor `slot_index` harus unik dan mencakup semua indeks dari 0 hingga `batch_size - 1`.
+
+**Permintaan**
+
 ```json
 {
   "user_id": "alice",
@@ -262,16 +223,8 @@ Evaluates $m$ independent bills in parallel inside a **single CKKS ciphertext** 
 }
 ```
 
-**Backend Evaluation**:
-1. Validate `1 <= batch_size <= N/2` (`400 Bad Request` if exceeding slot capacity or `items.length !== batch_size`).
-2. Build plaintext Float64 vectors of length `batch_size`:
-   - $\vec{p} = [p_0, \dots, p_{m-1}]$
-   - $\vec{d} = [1 - d_0, \dots, 1 - d_{m-1}]$
-   - $\vec{k} = [k_0, \dots, k_{m-1}]$
-3. Encrypt $\vec{p}, \vec{d}, \vec{k}$ using user's `pk` into 3 ciphertexts (`c_p`, `c_d`, `c_k`).
-4. Run the exact same two-level SIMD homomorphic evaluation as `/api/transact` (`multiply -> relinearize -> rescale` twice, then subtract `c_k`), producing a single ciphertext `bills_ct_b64`.
+**Respons `200 OK`**
 
-**Response (`200 OK`)**:
 ```json
 {
   "user_id": "alice",
