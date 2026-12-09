@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ShoppingCart, ShieldCheck, AlertTriangle, Calculator } from 'lucide-vue-next'
+import { ShoppingCart, CheckCircle2, AlertTriangle } from 'lucide-vue-next'
 import { useCryptomartStore } from '../composables/useCryptomartStore'
 import { formatCurrency } from '../services/ckksService'
 
@@ -32,6 +32,12 @@ const referenceBill = computed(() => {
   )
 })
 
+const preflightOverdraft = computed(() => {
+  const bal = store.state.latestBalanceResult
+  if (!bal) return false
+  return referenceBill.value > bal.rawValue
+})
+
 async function handleCheckout() {
   if (!selectedProduct.value || !selectedDiscount.value) return
   const res = await store.executeTransaction(
@@ -46,192 +52,169 @@ async function handleCheckout() {
 </script>
 
 <template>
-  <div class="grid-2">
-    <div class="card">
-      <h2>Catalog & Encrypted Checkout (Transact)</h2>
-      <p class="card-subtitle">
-        Quantity <code>q</code> and metadata vector <code>[prod_id, q, disc_id]</code> are
-        encrypted client-side with CKKS before calling <code>POST /api/transact</code>.
+  <div class="cv-grid-store">
+    <!-- Product Catalog -->
+    <section class="cv-section">
+      <div class="row-between" style="margin-bottom: 4px;">
+        <h2>Shop Featured Items</h2>
+        <span class="cv-pill tertiary">{{ store.state.products.length }} items available</span>
+      </div>
+      <p class="cv-lead">
+        Choose your favorite item below and adjust your order on the right to check out in one click.
       </p>
 
-      <div class="form-group">
-        <label>Select Product (Catalog Source: {{ store.state.catalogSource }})</label>
-        <div style="display: grid; gap: 10px;">
-          <div
-            v-for="prod in store.state.products"
-            :key="prod.product_id"
-            class="product-card"
-            :class="{ selected: prod.product_id === selectedProductId }"
-            @click="selectedProductId = prod.product_id"
-          >
+      <div class="cv-grid-products">
+        <div
+          v-for="prod in store.state.products"
+          :key="prod.product_id"
+          class="cv-product-card"
+          :class="{ selected: prod.product_id === selectedProductId }"
+          @click="selectedProductId = prod.product_id"
+        >
+          <div>
             <div class="row-between">
-              <div>
-                <strong>{{ prod.name }}</strong>
-                <span class="pill accent" style="margin-left: 8px;">
-                  {{ prod.product_id }} (#{{ prod.numeric_id }})
-                </span>
-              </div>
-              <strong class="mono">{{ formatCurrency(prod.unit_price) }}</strong>
+              <span class="cv-overline">{{ prod.category }}</span>
+              <span
+                v-if="prod.product_id === selectedProductId"
+                class="cv-pill primary"
+                style="padding: 1px 7px; font-size: 0.66rem;"
+              >
+                Selected
+              </span>
             </div>
-            <div class="muted small" style="margin-top: 4px;">
+            <div class="cv-product-name">{{ prod.name }}</div>
+            <div class="subtle small" style="margin-top: 4px; line-height: 1.4;">
               {{ prod.description }}
             </div>
           </div>
+          <div class="row-between" style="padding-top: 6px;">
+            <span class="cv-num subtle" style="font-size: 0.7rem;">{{ prod.product_id }}</span>
+            <span class="cv-product-price cv-num">{{ formatCurrency(prod.unit_price) }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sticky Checkout & Instant Receipt -->
+    <aside class="cv-section cv-section-sticky">
+      <h2>Order Summary</h2>
+      <p class="cv-lead">
+        Confirm your quantity and promo code — your purchase total is applied automatically.
+      </p>
+
+      <div class="cv-inset" style="margin-bottom: 14px;">
+        <div class="row-between">
+          <div>
+            <div style="font-weight: 600;">{{ selectedProduct?.name }}</div>
+            <div class="small subtle cv-num">{{ formatCurrency(selectedProduct?.unit_price ?? 0) }} each</div>
+          </div>
+          <span class="cv-pill tertiary cv-num">{{ selectedProduct?.product_id }}</span>
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="form-group">
-          <label for="tx-qty">Quantity (q)</label>
+      <div class="cv-grid-2" style="gap: 10px;">
+        <div class="cv-form-group">
+          <label for="tx-qty">Quantity</label>
           <input
             id="tx-qty"
             v-model.number="quantity"
             type="number"
             step="any"
             min="0.01"
-            class="input mono"
+            class="cv-input cv-num"
           />
         </div>
 
-        <div class="form-group">
-          <label for="tx-discount">Discount Rule</label>
-          <select id="tx-discount" v-model="selectedDiscountCode" class="select">
+        <div class="cv-form-group">
+          <label for="tx-discount">Promo Code</label>
+          <select id="tx-discount" v-model="selectedDiscountCode" class="cv-select">
             <option
               v-for="disc in store.state.discounts"
               :key="disc.discount_code"
               :value="disc.discount_code"
             >
-              {{ disc.discount_code }} (#{{ disc.numeric_id }}) — {{ disc.label }}
+              {{ disc.discount_code }} — {{ disc.label }}
             </option>
           </select>
         </div>
       </div>
 
+      <div class="cv-inset" style="margin-bottom: 14px;">
+        <div class="row-between">
+          <span class="small muted">Estimated Total</span>
+          <strong class="cv-num" style="font-size: 1.15rem; text-align: right; max-width: 100%;">
+            {{ formatCurrency(referenceBill) }}
+          </strong>
+        </div>
+      </div>
+
       <div
-        class="card"
-        style="background: var(--bg-input); padding: 14px; margin-bottom: 16px;"
+        v-if="preflightOverdraft"
+        class="cv-banner warning"
+        style="margin-bottom: 14px; padding: 9px 12px; font-size: 0.78rem;"
       >
-        <div class="row-gap" style="margin-bottom: 6px;">
-          <Calculator :size="16" />
-          <strong>Client-Side Reference Calculation (Validation Only)</strong>
-        </div>
-        <div class="small muted">
-          Formula: <code>t = (p × q × (1 - d)) - k</code>
-        </div>
-        <div class="mono small" style="margin-top: 6px;">
-          ({{ selectedProduct?.unit_price }} × {{ quantity }} × (1 -
-          {{ selectedDiscount?.percentage_discount }})) - {{ selectedDiscount?.fixed_cut }} =
-          <strong>{{ formatCurrency(referenceBill) }}</strong>
-          <span class="muted"> (raw: {{ referenceBill }})</span>
+        <div class="row-gap">
+          <AlertTriangle :size="15" />
+          <span>This order exceeds your current balance — you can still complete it or top up first.</span>
         </div>
       </div>
 
       <button
-        class="btn btn-primary"
-        style="width: 100%;"
+        class="cv-btn cv-btn-primary"
+        style="width: 100%; padding: 11px 16px;"
         :disabled="store.state.busy || !store.activeAccount.value"
         @click="handleCheckout"
       >
-        <ShoppingCart :size="17" />
+        <ShoppingCart :size="16" />
         {{
           store.activeAccount.value
-            ? 'Encrypt Quantity & Metadata → Checkout (POST /api/transact)'
-            : 'Activate or Import an Account First'
+            ? 'Place Private Order'
+            : 'Activate Your Account First (Menu → Account)'
         }}
       </button>
-    </div>
 
-    <div class="card">
-      <h2>Last Encrypted Transaction Output</h2>
-      <p class="card-subtitle">
-        Server evaluates two ciphertext×ciphertext multiplications (<code>relinearize</code> +
-        <code>rescale</code>) without knowing <code>q</code> or <code>sk</code>.
-      </p>
-
+      <!-- Compact Latest Order Receipt -->
       <div
-        v-if="store.isNegativeBalance.value"
-        class="banner warning"
-        style="margin-bottom: 16px;"
+        v-if="lastTxResult"
+        class="cv-inset"
+        style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px;"
       >
-        <div class="row-gap">
-          <AlertTriangle :size="18" />
-          <span>
-            <strong>Negative Balance Warning:</strong> Decrypted balance is below zero (overdraft
-            permitted by spec U06; client detected negative balance after decryption).
+        <div class="row-between" style="min-width: 0;">
+          <span class="row-gap small" style="font-weight: 600; color: var(--cv-primary-text); flex-shrink: 0;">
+            <CheckCircle2 :size="15" /> Order Confirmed
+          </span>
+          <span
+            class="cv-pill tertiary cv-num"
+            style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+          >
+            {{ lastTxResult.transaction_id }}
           </span>
         </div>
-      </div>
-
-      <div v-if="lastTxResult" style="display: grid; gap: 14px;">
-        <div class="row-between">
-          <span class="muted small">Transaction ID</span>
-          <span class="pill accent mono">{{ lastTxResult.transaction_id }}</span>
+        <div class="row-between small" style="min-width: 0;">
+          <span class="muted" style="flex-shrink: 0;">Final Bill</span>
+          <strong class="cv-num" style="text-align: right; min-width: 0; max-width: 100%;">
+            {{ lastTxResult.decBill.roundedDisplay }}
+          </strong>
         </div>
-
-        <div>
-          <div class="cipher-box-label">Sent Encrypted Inputs (Client → Server)</div>
-          <div class="cipher-snippet">
-            <div><strong>quantity_ct_b64:</strong> {{ lastTxResult.quantityCtPreview }}</div>
-            <div><strong>metadata_ct_b64:</strong> {{ lastTxResult.metadataCtPreview }}</div>
-          </div>
+        <div class="row-between small" style="min-width: 0;">
+          <span class="muted" style="flex-shrink: 0;">Remaining Balance</span>
+          <strong
+            class="cv-num"
+            style="text-align: right; min-width: 0; max-width: 100%;"
+            :style="{
+              color:
+                lastTxResult.decBalance.rawValue < -0.0001
+                  ? 'var(--cv-danger-text)'
+                  : 'var(--cv-primary-text)',
+            }"
+          >
+            {{ lastTxResult.decBalance.roundedDisplay }}
+          </strong>
         </div>
-
-        <div class="cipher-pair">
-          <div>
-            <div class="cipher-box-label">Bill Ciphertext (Base64 Preview)</div>
-            <div class="cipher-snippet">{{ lastTxResult.decBill.ciphertextPreview }}</div>
-            <div class="muted small" style="margin-top: 6px;">
-              {{ lastTxResult.decBill.ciphertextBinaryBytes }} B bin /
-              {{ lastTxResult.decBill.ciphertextBase64Bytes }} B Base64
-            </div>
-          </div>
-          <div>
-            <div class="cipher-box-label">Decrypted Bill (Client sk)</div>
-            <div style="font-size: 1.25rem; font-weight: 700;">
-              {{ lastTxResult.decBill.roundedDisplay }}
-            </div>
-            <div class="mono small muted">
-              Raw float: {{ lastTxResult.decBill.rawValue.toFixed(8) }}
-            </div>
-            <div class="mono small muted">
-              e_abs: {{ lastTxResult.billAbsError.toExponential(3) }}
-              <span v-if="lastTxResult.billRelError !== null">
-                | e_rel: {{ lastTxResult.billRelError.toExponential(3) }}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div class="cipher-pair">
-          <div>
-            <div class="cipher-box-label">Updated Balance Ciphertext (Base64)</div>
-            <div class="cipher-snippet">{{ lastTxResult.decBalance.ciphertextPreview }}</div>
-            <div class="muted small" style="margin-top: 6px;">
-              {{ lastTxResult.decBalance.ciphertextBinaryBytes }} B bin /
-              {{ lastTxResult.decBalance.ciphertextBase64Bytes }} B Base64
-            </div>
-          </div>
-          <div>
-            <div class="cipher-box-label">Decrypted Balance (Client sk)</div>
-            <div
-              style="font-size: 1.25rem; font-weight: 700;"
-              :style="{
-                color: lastTxResult.decBalance.rawValue < -0.0001 ? 'var(--danger)' : 'var(--success)',
-              }"
-            >
-              {{ lastTxResult.decBalance.roundedDisplay }}
-            </div>
-            <div class="mono small muted">
-              Raw float: {{ lastTxResult.decBalance.rawValue.toFixed(8) }}
-            </div>
-          </div>
+        <div class="cv-ct-pill" style="background: var(--cv-panel);" :title="lastTxResult.decBill.ciphertextPreview">
+          <span class="cv-ct-pill-text">Receipt: {{ lastTxResult.decBill.ciphertextPreview }}</span>
         </div>
       </div>
-
-      <div v-else class="muted small" style="padding: 24px 0; text-align: center;">
-        <ShieldCheck :size="32" style="opacity: 0.45; margin-bottom: 8px;" />
-        <div>No checkout run in this session yet. Select a product and run a transaction.</div>
-      </div>
-    </div>
+    </aside>
   </div>
 </template>

@@ -6,7 +6,7 @@ import { formatCurrency } from '../services/ckksService'
 
 const store = useCryptomartStore()
 
-const batchRows = ref([
+const defaultEightRows = () => [
   { product_id: 'CAKE-STRW', quantity: 2, discount_code: 'REF10_500' },
   { product_id: 'CAKE-CHOC', quantity: 1, discount_code: 'NONE' },
   { product_id: 'CAKE-MTC', quantity: 3, discount_code: 'PERCENT15' },
@@ -15,9 +15,14 @@ const batchRows = ref([
   { product_id: 'CAKE-STRW', quantity: 5, discount_code: 'PERCENT15' },
   { product_id: 'CAKE-CHOC', quantity: 2, discount_code: 'REF10_500' },
   { product_id: 'TEA-EARL', quantity: 1, discount_code: 'NONE' },
-])
+]
 
+const batchRows = ref(defaultEightRows())
 const batchResult = ref<Awaited<ReturnType<typeof store.runSimdBatch>>>(null)
+
+function loadPreset(count: 2 | 8) {
+  batchRows.value = count === 2 ? defaultEightRows().slice(0, 2) : defaultEightRows()
+}
 
 function addRow() {
   batchRows.value.push({
@@ -42,117 +47,136 @@ async function handleRunBatch() {
 </script>
 
 <template>
-  <div class="grid-2">
-    <div class="card">
-      <h2>Bonus: SIMD Batch Bill Evaluation</h2>
-      <p class="card-subtitle">
-        Packs <strong>{{ batchRows.length }}</strong> order quantities into a single CKKS ciphertext
-        (max {{ store.activeProfile.value.slotCount }} slots, unused slots zero-padded) and
-        evaluates all bills in parallel via <code>POST /api/batch-transact</code>.
+  <div class="cv-grid-2">
+    <section class="cv-section">
+      <div class="row-between" style="margin-bottom: 4px;">
+        <h2>Multi-Item Instant Quote</h2>
+        <span class="cv-pill primary">{{ batchRows.length }} items queued</span>
+      </div>
+      <p class="cv-lead">
+        Estimate multiple orders at once without touching your balance — customize your list below and run a quote.
       </p>
 
-      <div style="display: grid; gap: 10px; margin-bottom: 14px;">
-        <div
-          v-for="(row, idx) in batchRows"
-          :key="idx"
-          style="display: grid; grid-template-columns: 36px 1fr 80px 1fr 34px; gap: 8px; align-items: center;"
-        >
-          <span class="pill accent mono">#{{ idx }}</span>
-          <select v-model="row.product_id" class="select">
+      <div class="cv-slot-strip">
+        <span v-for="(row, idx) in batchRows" :key="idx" class="cv-slot-block">
+          #{{ idx + 1 }} ×{{ row.quantity }}
+        </span>
+        <span class="cv-slot-pad">
+          {{ store.activeProfile.value.slotCount - batchRows.length }} free capacity
+        </span>
+      </div>
+
+      <div class="cv-chip-row" style="margin-bottom: 12px;">
+        <button type="button" class="cv-chip" @click="loadPreset(2)">Quick 2-Item Sample</button>
+        <button type="button" class="cv-chip" @click="loadPreset(8)">Full 8-Item Sample</button>
+      </div>
+
+      <div style="display: grid; gap: 6px; margin-bottom: 14px;">
+        <div v-for="(row, idx) in batchRows" :key="idx" class="cv-batch-row">
+          <span class="cv-pill tertiary cv-num" style="justify-content: center;">#{{ idx + 1 }}</span>
+          <select v-model="row.product_id" class="cv-select">
             <option v-for="p in store.state.products" :key="p.product_id" :value="p.product_id">
               {{ p.name }}
             </option>
           </select>
-          <input v-model.number="row.quantity" type="number" step="any" min="0.1" class="input mono" />
-          <select v-model="row.discount_code" class="select">
+          <input
+            v-model.number="row.quantity"
+            type="number"
+            step="any"
+            min="0.1"
+            class="cv-input cv-num"
+          />
+          <select v-model="row.discount_code" class="cv-select">
             <option v-for="d in store.state.discounts" :key="d.discount_code" :value="d.discount_code">
               {{ d.discount_code }}
             </option>
           </select>
-          <button class="btn btn-danger btn-sm" @click="removeRow(idx)">
+          <button
+            class="cv-btn cv-btn-danger cv-btn-sm"
+            aria-label="Remove item"
+            @click="removeRow(idx)"
+          >
             <Trash2 :size="13" />
           </button>
         </div>
       </div>
 
       <div class="row-gap">
-        <button class="btn btn-secondary" @click="addRow">
-          <Plus :size="15" /> Add Slot Item
+        <button class="cv-btn cv-btn-secondary" @click="addRow">
+          <Plus :size="15" /> Add Item
         </button>
         <button
-          class="btn btn-primary"
+          class="cv-btn cv-btn-primary"
+          style="flex: 1;"
           :disabled="store.state.busy || !store.activeAccount.value"
           @click="handleRunBatch"
         >
-          <Play :size="15" /> Evaluate {{ batchRows.length }} Bills in 1 Ciphertext
+          <Play :size="15" /> Calculate {{ batchRows.length }} Quotes
         </button>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <h2>SIMD Batch Results & Slot Comparison</h2>
-      <p class="card-subtitle">
-        Compares each decoded CKKS slot against exact client reference calculation (no balance
-        mutation).
+    <section class="cv-section">
+      <h2>Quote Breakdown</h2>
+      <p class="cv-lead">
+        Compare each item's quoted price side by side — ready whenever you run a batch quote.
       </p>
 
-      <div v-if="batchResult" style="display: grid; gap: 14px;">
-        <div class="cipher-pair">
-          <div>
-            <div class="cipher-box-label">Single Result Ciphertext (Base64)</div>
-            <div class="cipher-snippet">{{ batchResult.bills_ct_preview }}</div>
+      <div v-if="batchResult" class="cv-stack" style="gap: 12px;">
+        <div class="cv-spec-grid">
+          <div class="cv-spec-tile">
+            <span>Total Time</span>
+            <strong class="cv-num">{{ batchResult.endToEndMs.toFixed(1) }} ms</strong>
           </div>
-          <div>
-            <div class="cipher-box-label">Batch Timing & Size</div>
-            <div class="small">
-              End-to-End: <strong class="mono">{{ batchResult.endToEndMs.toFixed(2) }} ms</strong>
-            </div>
-            <div class="small">
-              Client Crypto: <strong class="mono">{{ batchResult.clientCryptoMs.toFixed(2) }} ms</strong>
-              <span v-if="batchResult.serverEvalMs !== undefined">
-                | Server Eval: <strong class="mono">{{ batchResult.serverEvalMs.toFixed(2) }} ms</strong>
-              </span>
-            </div>
-            <div class="small muted mono">
-              {{ batchResult.ciphertextBinaryBytes }} B bin / {{ batchResult.ciphertextBase64Bytes }} B Base64
-            </div>
+          <div class="cv-spec-tile">
+            <span>Device</span>
+            <strong class="cv-num">{{ batchResult.clientCryptoMs.toFixed(1) }} ms</strong>
+          </div>
+          <div v-if="batchResult.serverEvalMs !== undefined" class="cv-spec-tile">
+            <span>Server</span>
+            <strong class="cv-num">{{ batchResult.serverEvalMs.toFixed(1) }} ms</strong>
+          </div>
+          <div class="cv-spec-tile">
+            <span>Transfer</span>
+            <strong class="cv-num">{{ (batchResult.ciphertextBase64Bytes / 1024).toFixed(1) }} KiB</strong>
           </div>
         </div>
 
-        <div class="table-wrap">
+        <div class="cv-table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Slot</th>
-                <th>Item & Disc</th>
-                <th>Reference Bill</th>
-                <th>Decrypted Bill (Raw)</th>
-                <th>Abs Error</th>
+                <th>#</th>
+                <th>Item &amp; Promo</th>
+                <th>Expected</th>
+                <th>Quoted</th>
+                <th>Variance</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="s in batchResult.slotResults" :key="s.slot">
-                <td class="mono">#{{ s.slot }}</td>
+                <td class="cv-num subtle">#{{ s.slot + 1 }}</td>
                 <td>
-                  <div><strong>{{ s.product_name }}</strong> × {{ s.quantity }}</div>
-                  <div class="muted small mono">{{ s.discount_code }}</div>
+                  <div style="font-weight: 600;">
+                    {{ s.product_name }} <span class="cv-num muted">× {{ s.quantity }}</span>
+                  </div>
+                  <div class="subtle small cv-num">{{ s.discount_code }}</div>
                 </td>
-                <td class="mono">{{ formatCurrency(s.reference_bill) }}</td>
-                <td>
-                  <div class="mono"><strong>{{ formatCurrency(s.decrypted_bill) }}</strong></div>
-                  <div class="mono small muted">{{ s.decrypted_bill.toFixed(8) }}</div>
+                <td class="cv-num">{{ formatCurrency(s.reference_bill) }}</td>
+                <td class="cv-num" style="font-weight: 600;">
+                  {{ formatCurrency(s.decrypted_bill) }}
                 </td>
-                <td class="mono small">{{ s.abs_error.toExponential(3) }}</td>
+                <td class="cv-num small subtle">{{ s.abs_error.toExponential(2) }}</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <div v-else class="muted small" style="padding: 28px 0; text-align: center;">
-        <Layers :size="30" style="opacity: 0.45; margin-bottom: 8px;" />
-        <div>Click "Evaluate Bills in 1 Ciphertext" to test SIMD slot packing.</div>
+      <div v-else class="cv-empty">
+        <Layers :size="26" class="subtle" />
+        <div>Run a multi-item quote on the left to see every item's total here.</div>
       </div>
-    </div>
+    </section>
   </div>
 </template>

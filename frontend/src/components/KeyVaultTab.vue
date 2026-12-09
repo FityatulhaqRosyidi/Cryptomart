@@ -89,7 +89,7 @@ async function handleFileRead(
       importPublicKeyB64.value = parsed.public_key_b64 || ''
       importRelinKeyB64.value = parsed.relin_key_b64 || ''
     } catch {
-      store.setStatus('error', 'Invalid JSON bundle file.')
+      store.setStatus('error', 'Invalid backup bundle file.')
     }
   } else if (target === 'params') {
     try {
@@ -133,75 +133,93 @@ async function handleCrossDecryptTest() {
 </script>
 
 <template>
-  <div class="grid-2">
-    <div class="card">
-      <h2>Local Key Vault & Artifact Export (Client Only)</h2>
-      <p class="card-subtitle">
-        Secret key (<code>sk</code>) never leaves this device. Export artifacts to reopen your
-        account after restarting the app without generating new keys (Scenario U02).
+  <div class="cv-grid-2">
+    <!-- Backup & Export -->
+    <section class="cv-section">
+      <div class="row-between" style="margin-bottom: 4px;">
+        <h2>Account Backup</h2>
+        <span v-if="store.activeAccount.value" class="cv-pill primary">
+          {{ store.activeAccount.value.user_id }}
+        </span>
+      </div>
+      <p class="cv-lead">
+        Save your account backup file so you can sign back in on any device without losing access.
       </p>
 
-      <div v-if="store.activeAccount.value" style="display: grid; gap: 14px;">
-        <div class="row-between">
-          <div>
-            <strong>Active Account:</strong>
-            <span class="pill accent mono" style="margin-left: 8px;">
-              {{ store.activeAccount.value.user_id }}
-            </span>
-          </div>
-          <span class="pill success">
-            {{ CKKS_PROFILES[store.activeAccount.value.profile_id].name }}
-          </span>
+      <div v-if="store.activeAccount.value" class="cv-stack" style="gap: 12px;">
+        <div class="row-gap">
+          <button class="cv-btn cv-btn-primary" @click="exportArtifact('bundle')">
+            <Download :size="14" /> Download Full Backup
+          </button>
+          <button
+            class="cv-btn cv-btn-danger cv-btn-sm"
+            @click="store.removeLocalAccount(store.activeAccount.value!.user_id)"
+          >
+            <Trash2 :size="13" /> Sign Out &amp; Remove
+          </button>
         </div>
 
-        <div class="table-wrap">
+        <div class="cv-table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Artifact</th>
-                <th>Binary Size</th>
-                <th>Base64 Size</th>
-                <th>Export</th>
+                <th>File</th>
+                <th>Size</th>
+                <th>Save</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>CKKS Parameters</strong></td>
-                <td class="mono">{{ store.activeAccount.value.artifact_sizes.paramsBinaryBytes }} B</td>
-                <td class="mono">{{ store.activeAccount.value.artifact_sizes.paramsBase64Bytes }} B</td>
                 <td>
-                  <button class="btn btn-secondary btn-sm" @click="exportArtifact('params')">
-                    <Download :size="13" /> params.json
+                  <div style="font-weight: 600;">Account Profile</div>
+                  <div class="small subtle">Configuration file</div>
+                </td>
+                <td class="cv-num small muted">
+                  {{ store.activeAccount.value.artifact_sizes.paramsBinaryBytes }} B
+                </td>
+                <td>
+                  <button class="cv-btn cv-btn-secondary cv-btn-sm" @click="exportArtifact('params')">
+                    <Download :size="12" /> params.json
                   </button>
                 </td>
               </tr>
               <tr>
-                <td><strong>Secret Key (sk)</strong> <span class="pill danger">LOCAL ONLY</span></td>
-                <td class="mono">{{ store.activeAccount.value.artifact_sizes.secretKeyBinaryBytes }} B</td>
-                <td class="mono">{{ store.activeAccount.value.artifact_sizes.secretKeyBase64Bytes }} B</td>
                 <td>
-                  <button class="btn btn-secondary btn-sm" @click="exportArtifact('sk')">
-                    <Download :size="13" /> secret.key
+                  <div style="font-weight: 600; color: var(--cv-primary-text);">Private Access Key</div>
+                  <div class="small subtle">Keep private on this device</div>
+                </td>
+                <td class="cv-num small muted">
+                  {{ store.activeAccount.value.artifact_sizes.secretKeyBinaryBytes }} B
+                </td>
+                <td>
+                  <button class="cv-btn cv-btn-secondary cv-btn-sm" @click="exportArtifact('sk')">
+                    <Download :size="12" /> secret.key
                   </button>
                 </td>
               </tr>
               <tr>
-                <td><strong>Public Key (pk)</strong></td>
-                <td class="mono">{{ store.activeAccount.value.artifact_sizes.publicKeyBinaryBytes }} B</td>
-                <td class="mono">{{ store.activeAccount.value.artifact_sizes.publicKeyBase64Bytes }} B</td>
                 <td>
-                  <button class="btn btn-secondary btn-sm" @click="exportArtifact('pk')">
-                    <Download :size="13" /> public.key
+                  <div style="font-weight: 600;">Public Key</div>
+                </td>
+                <td class="cv-num small muted">
+                  {{ store.activeAccount.value.artifact_sizes.publicKeyBinaryBytes }} B
+                </td>
+                <td>
+                  <button class="cv-btn cv-btn-secondary cv-btn-sm" @click="exportArtifact('pk')">
+                    <Download :size="12" /> public.key
                   </button>
                 </td>
               </tr>
               <tr>
-                <td><strong>Relin Key (rk)</strong></td>
-                <td class="mono">{{ store.activeAccount.value.artifact_sizes.relinKeyBinaryBytes }} B</td>
-                <td class="mono">{{ store.activeAccount.value.artifact_sizes.relinKeyBase64Bytes }} B</td>
                 <td>
-                  <button class="btn btn-secondary btn-sm" @click="exportArtifact('rk')">
-                    <Download :size="13" /> relin.key
+                  <div style="font-weight: 600;">Verification Key</div>
+                </td>
+                <td class="cv-num small muted">
+                  {{ store.activeAccount.value.artifact_sizes.relinKeyBinaryBytes }} B
+                </td>
+                <td>
+                  <button class="cv-btn cv-btn-secondary cv-btn-sm" @click="exportArtifact('rk')">
+                    <Download :size="12" /> relin.key
                   </button>
                 </td>
               </tr>
@@ -209,57 +227,50 @@ async function handleCrossDecryptTest() {
           </table>
         </div>
 
-        <div class="row-gap">
-          <button class="btn btn-primary btn-sm" @click="exportArtifact('bundle')">
-            <Download :size="14" /> Export Full Local Bundle (.json)
-          </button>
-          <button
-            class="btn btn-danger btn-sm"
-            @click="store.removeLocalAccount(store.activeAccount.value!.user_id)"
-          >
-            <Trash2 :size="14" /> Remove From Browser Vault
-          </button>
-        </div>
-
-        <div v-if="store.activeAccount.value.last_balance_ct_b64">
-          <div class="cipher-box-label">Latest Balance Ciphertext (Copy for U03 Isolation Test)</div>
-          <div class="cipher-snippet">
-            {{ formatBase64Preview(store.activeAccount.value.last_balance_ct_b64, 48, 24) }}
+        <div v-if="store.activeAccount.value.last_balance_ct_b64" class="cv-inset">
+          <div class="row-between" style="margin-bottom: 6px;">
+            <span class="cv-overline">Latest Balance Record</span>
+            <button
+              class="cv-btn cv-btn-secondary cv-btn-sm"
+              @click="arbitraryCiphertext = store.activeAccount.value!.last_balance_ct_b64!"
+            >
+              Send to Access Check
+            </button>
           </div>
-          <button
-            class="btn btn-secondary btn-sm"
-            style="margin-top: 6px;"
-            @click="arbitraryCiphertext = store.activeAccount.value!.last_balance_ct_b64!"
-          >
-            Copy Latest Balance Ciphertext to U03 Tester
-          </button>
+          <div class="cv-ct-pill" style="background: var(--cv-panel);">
+            <span class="cv-ct-pill-text">
+              {{ formatBase64Preview(store.activeAccount.value.last_balance_ct_b64, 40, 20) }}
+            </span>
+          </div>
         </div>
       </div>
 
-      <div v-else class="muted small">
-        No active account selected in local vault.
+      <div v-else class="cv-empty">
+        <Key :size="26" class="subtle" />
+        <div>No active account yet. Create one in Store &amp; Wallet or restore a backup on the right.</div>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <h2>Import Existing Account Keys (Persistence U02)</h2>
-      <p class="card-subtitle">
-        Load previously exported parameters and keys to restore an existing account session.
+    <!-- Restore & Isolation Check -->
+    <section class="cv-section">
+      <h2>Restore Existing Account</h2>
+      <p class="cv-lead">
+        Already have a backup file? Upload it below to pick up right where you left off.
       </p>
 
-      <div class="form-group">
-        <label>Quick Import Full Local Bundle (.json)</label>
-        <input type="file" accept=".json" class="input" @change="(e) => handleFileRead(e, 'bundle')" />
+      <div class="cv-form-group">
+        <label>Upload Full Backup (.json)</label>
+        <input type="file" accept=".json" class="cv-input" @change="(e) => handleFileRead(e, 'bundle')" />
       </div>
 
-      <div class="grid-2">
-        <div class="form-group">
-          <label>User ID</label>
-          <input v-model="importUserId" type="text" class="input" placeholder="alice" />
+      <div class="cv-grid-2" style="gap: 10px;">
+        <div class="cv-form-group">
+          <label>Username</label>
+          <input v-model="importUserId" type="text" class="cv-input" placeholder="alice" />
         </div>
-        <div class="form-group">
-          <label>CKKS Profile</label>
-          <select v-model="importProfileId" class="select">
+        <div class="cv-form-group">
+          <label>Protection Tier</label>
+          <select v-model="importProfileId" class="cv-select">
             <option v-for="prof in Object.values(CKKS_PROFILES)" :key="prof.id" :value="prof.id">
               {{ prof.name }}
             </option>
@@ -267,66 +278,69 @@ async function handleCrossDecryptTest() {
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="form-group">
-          <label>params.json (or Base64)</label>
-          <input type="file" class="input" @change="(e) => handleFileRead(e, 'params')" />
+      <div class="cv-grid-2" style="gap: 10px;">
+        <div class="cv-form-group">
+          <label>params.json</label>
+          <input type="file" class="cv-input" @change="(e) => handleFileRead(e, 'params')" />
         </div>
-        <div class="form-group">
-          <label>secret.key (Base64)</label>
-          <input type="file" class="input" @change="(e) => handleFileRead(e, 'sk')" />
+        <div class="cv-form-group">
+          <label>secret.key</label>
+          <input type="file" class="cv-input" @change="(e) => handleFileRead(e, 'sk')" />
         </div>
-        <div class="form-group">
-          <label>public.key (Base64)</label>
-          <input type="file" class="input" @change="(e) => handleFileRead(e, 'pk')" />
+        <div class="cv-form-group">
+          <label>public.key</label>
+          <input type="file" class="cv-input" @change="(e) => handleFileRead(e, 'pk')" />
         </div>
-        <div class="form-group">
-          <label>relin.key (Base64)</label>
-          <input type="file" class="input" @change="(e) => handleFileRead(e, 'rk')" />
+        <div class="cv-form-group">
+          <label>relin.key</label>
+          <input type="file" class="cv-input" @change="(e) => handleFileRead(e, 'rk')" />
         </div>
       </div>
 
       <button
-        class="btn btn-primary"
+        class="cv-btn cv-btn-primary"
+        style="width: 100%;"
         :disabled="store.state.busy || !importParamsB64 || !importSecretKeyB64"
         @click="handleImportSubmit"
       >
-        <Upload :size="16" /> Validate & Import Account Into Vault
+        <Upload :size="15" /> Restore Account
       </button>
 
-      <hr style="border: none; border-top: 1px solid var(--border); margin: 22px 0;" />
+      <div class="cv-inset" style="margin-top: 16px;">
+        <h3 style="margin-bottom: 4px;">
+          <ShieldAlert :size="15" style="color: var(--cv-warning-text);" />
+          Account Isolation Check
+        </h3>
+        <p class="small muted" style="margin: 0 0 10px;">
+          Verify that another account cannot read your records — paste a record below and test with a different user.
+        </p>
+        <div class="cv-form-group" style="margin-bottom: 8px;">
+          <textarea
+            v-model="arbitraryCiphertext"
+            rows="2"
+            class="cv-textarea cv-num small"
+            style="background: var(--cv-panel);"
+            placeholder="Paste record text here…"
+          />
+        </div>
+        <button
+          class="cv-btn cv-btn-secondary cv-btn-sm"
+          :disabled="!store.activeAccount.value || !arbitraryCiphertext"
+          @click="handleCrossDecryptTest"
+        >
+          <Key :size="13" /> Test Access with Active Account
+        </button>
 
-      <h3><ShieldAlert :size="16" style="vertical-align: text-bottom;" /> Cross-User Isolation Test (Scenario U03)</h3>
-      <p class="card-subtitle">
-        Paste a Base64 ciphertext from User A, switch to User B in the top bar, and attempt local
-        decryption with User B's <code>sk</code>.
-      </p>
-      <div class="form-group">
-        <textarea
-          v-model="arbitraryCiphertext"
-          rows="2"
-          class="textarea mono small"
-          placeholder="Paste Base64 ciphertext here..."
-        />
-      </div>
-      <button
-        class="btn btn-secondary btn-sm"
-        :disabled="!store.activeAccount.value || !arbitraryCiphertext"
-        @click="handleCrossDecryptTest"
-      >
-        <Key :size="14" /> Attempt Decrypt with Active Account sk
-      </button>
-
-      <div v-if="crossDecryptResult" class="banner warning" style="margin-top: 12px;">
-        <div>
-          <strong>Decrypted with wrong key:</strong> {{ crossDecryptResult.roundedDisplay }} (raw:
-          <span class="mono">{{ crossDecryptResult.rawValue }}</span>) — garbage/noise output
-          confirming key isolation!
+        <div v-if="crossDecryptResult" class="cv-banner warning" style="margin: 10px 0 0;">
+          <div>
+            <strong>Unreadable by this account:</strong> {{ crossDecryptResult.roundedDisplay }}
+            (<span class="cv-num">{{ crossDecryptResult.rawValue }}</span>) — confirms account isolation.
+          </div>
+        </div>
+        <div v-if="crossDecryptError" class="cv-banner error" style="margin: 10px 0 0;">
+          <div>{{ crossDecryptError }}</div>
         </div>
       </div>
-      <div v-if="crossDecryptError" class="banner error" style="margin-top: 12px;">
-        <div>{{ crossDecryptError }}</div>
-      </div>
-    </div>
+    </section>
   </div>
 </template>
